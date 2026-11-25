@@ -16,8 +16,6 @@ $process->wait();
 $conn = new mysqli( $servername, $username, $password, "", 33305 );
 echo "[*] connect_errno: ", $conn->connect_errno, "\n";
 
-$conn->close();
-
 $process->terminate();
 
 print "done!";

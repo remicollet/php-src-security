@@ -18,8 +18,6 @@ $conn = new mysqli( $servername, $username, $password, "", 33305 );
 echo "[*] Preparing statement on the fake server...\n";
 $conn->prepare("SELECT item FROM items");
 
-$conn->close();
-
 $process->terminate();
 
 print "done!";
