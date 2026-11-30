@@ -58,11 +58,21 @@ typedef struct php_struct {
 	const char *deferred_handler;
 	struct ap_filter_t *deferred_filter;
 	int deferred_keepalive;
+	/* Defer the bailout of an include until Apache returns. */
+	zend_bool bailout;
 } php_struct;
 
 static inline zend_bool php_apache_request_interrupted(php_struct *ctx)
 {
 	return ctx->request_error || ctx->deferred_request || ctx->response_finished;
+}
+
+static inline void php_apache_resume_bailout(php_struct *ctx)
+{
+	if (ctx->bailout) {
+		ctx->bailout = 0;
+		zend_bailout();
+	}
 }
 
 void *merge_php_config(apr_pool_t *p, void *base_conf, void *new_conf);
