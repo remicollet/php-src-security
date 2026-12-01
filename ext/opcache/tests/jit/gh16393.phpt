@@ -1,7 +1,7 @@
 --TEST--
 GH-16393 (Assertion failure in ext/opcache/jit/zend_jit.c:2897)
---EXTENSIONS--
-opcache
+--SKIPIF--
+<?php require_once('skipif.inc'); ?>
 --INI--
 opcache.jit=1215
 opcache.jit_buffer_size=64M
