@@ -2131,11 +2131,26 @@ static void schema_attribute_fixup(sdlCtx *ctx, sdlAttributePtr attr)
 	}
 }
 
+static void schema_check_depth(unsigned int depth)
+{
+	if (depth > SOAP_MAX_XML_DEPTH) {
+		soap_error0(E_ERROR, "Parsing Schema: nesting level too deep");
+	}
+}
+
+static unsigned int schema_type_depth(sdlCtx *ctx, sdlTypePtr type)
+{
+	zval *depth = zend_hash_index_find(&ctx->typeDepths, (zend_ulong)(uintptr_t)type);
+
+	return depth ? Z_LVAL_P(depth) : 0;
+}
+
 static void schema_attributegroup_fixup(sdlCtx *ctx, sdlAttributePtr attr, HashTable *ht)
 {
 	sdlTypePtr tmp;
 	sdlAttributePtr tmp_attr;
 
+	schema_check_depth(++ctx->fixupDepth);
 	if (attr->ref != NULL) {
 		if (ctx->attributeGroups != NULL) {
 			tmp = (sdlTypePtr)schema_find_by_ref(ctx->attributeGroups, attr->ref);
@@ -2185,10 +2200,14 @@ static void schema_attributegroup_fixup(sdlCtx *ctx, sdlAttributePtr attr, HashT
 		efree(attr->ref);
 		attr->ref = NULL;
 	}
+	ctx->fixupDepth--;
 }
 
-static void schema_content_model_fixup(sdlCtx *ctx, sdlContentModelPtr model)
+static unsigned int schema_content_model_fixup(sdlCtx *ctx, sdlContentModelPtr model)
 {
+	unsigned int depth = 0;
+
+	schema_check_depth(++ctx->fixupDepth);
 	switch (model->kind) {
 		case XSD_CONTENT_GROUP_REF: {
 			sdlTypePtr tmp;
@@ -2204,8 +2223,11 @@ static void schema_content_model_fixup(sdlCtx *ctx, sdlContentModelPtr model)
 			} else {
 				soap_error1(E_ERROR, "Parsing Schema: unresolved group 'ref' attribute '%s'", model->u.group_ref);
 			}
-			break;
 		}
+		/* ZEND_FALLTHROUGH; */
+		case XSD_CONTENT_GROUP:
+			depth = schema_type_depth(ctx, model->u.group);
+			break;
 		case XSD_CONTENT_CHOICE: {
 			if (model->max_occurs != 1) {
 				sdlContentModelPtr tmp;
@@ -2225,13 +2247,18 @@ static void schema_content_model_fixup(sdlCtx *ctx, sdlContentModelPtr model)
 			sdlContentModelPtr tmp;
 
 			ZEND_HASH_FOREACH_PTR(model->u.content, tmp) {
-				schema_content_model_fixup(ctx, tmp);
+				unsigned int tmp_depth = schema_content_model_fixup(ctx, tmp);
+
+				depth = MAX(depth, tmp_depth);
 			} ZEND_HASH_FOREACH_END();
 			break;
 		}
 		default:
 			break;
 	}
+	ctx->fixupDepth--;
+	schema_check_depth(++depth);
+	return depth;
 }
 
 static void schema_type_fixup(sdlCtx *ctx, sdlTypePtr type)
@@ -2239,6 +2266,7 @@ static void schema_type_fixup(sdlCtx *ctx, sdlTypePtr type)
 	sdlTypePtr tmp;
 	sdlAttributePtr attr;
 
+	schema_check_depth(++ctx->fixupDepth);
 	zend_hash_index_add_ptr(&ctx->fixupInProgress, (zend_ulong)type, type);
 
 	if (type->ref != NULL) {
@@ -2272,7 +2300,10 @@ static void schema_type_fixup(sdlCtx *ctx, sdlTypePtr type)
 		} ZEND_HASH_FOREACH_END();
 	}
 	if (type->model) {
-		schema_content_model_fixup(ctx, type->model);
+		zval depth;
+
+		ZVAL_LONG(&depth, schema_content_model_fixup(ctx, type->model));
+		zend_hash_index_update(&ctx->typeDepths, (zend_ulong)(uintptr_t)type, &depth);
 	}
 	if (type->attributes) {
 		zend_string *str_key;
@@ -2288,6 +2319,7 @@ static void schema_type_fixup(sdlCtx *ctx, sdlTypePtr type)
 		} ZEND_HASH_FOREACH_END();
 	}
 	zend_hash_index_del(&ctx->fixupInProgress, (zend_ulong)type);
+	ctx->fixupDepth--;
 }
 
 void schema_pass2(sdlCtx *ctx)
@@ -2297,6 +2329,7 @@ void schema_pass2(sdlCtx *ctx)
 	sdlTypePtr type;
 
 	zend_hash_init(&ctx->fixupInProgress, 0, NULL, NULL, 0);
+	zend_hash_init(&ctx->typeDepths, 0, NULL, NULL, 0);
 
 	if (ctx->attributes) {
 		ZEND_HASH_FOREACH_PTR(ctx->attributes, attr) {
@@ -2333,6 +2366,7 @@ void schema_pass2(sdlCtx *ctx)
 	}
 
 	zend_hash_destroy(&ctx->fixupInProgress);
+	zend_hash_destroy(&ctx->typeDepths);
 }
 
 void delete_model(zval *zv)
