@@ -1,9 +1,8 @@
 --TEST--
 Test SoapClient with excessively large QName prefix in SoapVar
---EXTENSIONS--
-soap
 --SKIPIF--
 <?php
+require_once('skipif.inc');
 if (PHP_INT_SIZE != 8) die("skip: 64-bit only");
 ?>
 --INI--

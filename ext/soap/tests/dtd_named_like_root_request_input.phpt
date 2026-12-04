@@ -1,7 +1,7 @@
 --TEST--
 SOAP: DOCTYPE named like the envelope is not taken for it when rejecting a posted request
---XFAIL--
-Need investigation
+--SKIPIF--
+<?php require_once('skipif.inc'); ?>
 --POST--
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE Envelope [<!NOTATION n SYSTEM "x">]>
@@ -10,8 +10,6 @@ Need investigation
     <ns1:test><param0>x</param0></ns1:test>
   </SOAP-ENV:Body>
 </SOAP-ENV:Envelope>
---EXTENSIONS--
-soap
 --FILE--
 <?php
 function test($x) {
