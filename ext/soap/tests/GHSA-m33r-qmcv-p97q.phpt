@@ -2,9 +2,8 @@
 GHSA-m33r-qmcv-p97q: Use-after-free after header parsing failure with SOAP_PERSISTENCE_SESSION
 --CREDITS--
 Ilia Alshanetsky (iliaal)
---EXTENSIONS--
-soap
-session
+--SKIPIF--
+<?php require_once('skipif.inc'); ?>
 --FILE--
 <?php
 

@@ -1,7 +1,7 @@
 --TEST--
 GHSA-rgrp-mwpx-f6rm: Stack overflow on an array element referencing its own array
---EXTENSIONS--
-soap
+--SKIPIF--
+<?php require_once('skipif.inc'); ?>
 --FILE--
 <?php
 

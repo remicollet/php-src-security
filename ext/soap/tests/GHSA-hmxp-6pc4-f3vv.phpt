@@ -2,8 +2,8 @@
 GHSA-hmxp-6pc4-f3vv: Null pointer dereference on missing Apache map value
 --CREDITS--
 Ilia Alshanetsky (iliaal)
---EXTENSIONS--
-soap
+--SKIPIF--
+<?php require_once('skipif.inc'); ?>
 --FILE--
 <?php
 
