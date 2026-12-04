@@ -1,7 +1,7 @@
 --TEST--
 GH-25628 (SOAP fails to import a schema with a DOCTYPE named schema, such as XMLDSIG)
---EXTENSIONS--
-soap
+--SKIPIF--
+<?php require_once('skipif.inc'); ?>
 --INI--
 soap.wsdl_cache_enabled=0
 --FILE--

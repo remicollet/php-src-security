@@ -1,7 +1,7 @@
 --TEST--
 SOAP typemap 14: to_xml() output with a DOCTYPE or processing instruction before the root
---EXTENSIONS--
-soap
+--SKIPIF--
+<?php require_once('skipif.inc'); ?>
 --FILE--
 <?php
 $request = <<<XML
