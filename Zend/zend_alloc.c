@@ -405,6 +405,10 @@ ZEND_API ZEND_COLD ZEND_NORETURN void zend_mm_safe_error_ex(const char *format, 
 	fflush(stderr);
 # endif
 
+	if (zend_on_hard_exit) {
+		zend_on_hard_exit();
+	}
+
 	_exit(1);
 }
 

@@ -1644,6 +1644,14 @@ int php_request_startup(void)
 		PG(modules_activated)=1;
 	} zend_catch {
 		retval = FAILURE;
+		/* cgi, fpm and litespeed skip php_request_shutdown() when startup fails */
+		if (SG(rfc1867_uploaded_files)) {
+			destroy_uploaded_files_hash();
+		}
+		if (SG(request_info).request_body) {
+			php_stream_close(SG(request_info).request_body);
+			SG(request_info).request_body = NULL;
+		}
 	} zend_end_try();
 
 	SG(sapi_started) = 1;
@@ -2103,6 +2111,7 @@ int php_module_startup(sapi_module_struct *sf, zend_module_entry *additional_mod
 	zuf.getenv_function = sapi_getenv;
 	zuf.resolve_path_function = php_resolve_path_for_zend;
 	zend_startup(&zuf, NULL);
+	php_startup_tracked_temporary_files();
 
 #if HAVE_SETLOCALE
 	setlocale(LC_CTYPE, "");
@@ -2383,6 +2392,8 @@ void php_module_shutdown(void)
 
 	/* Destroys filter & transport registries too */
 	php_shutdown_stream_wrappers(module_number);
+
+	php_shutdown_tracked_temporary_files();
 
 	UNREGISTER_INI_ENTRIES();
 

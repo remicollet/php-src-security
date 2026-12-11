@@ -208,7 +208,7 @@ PHPAPI php_stream *_php_stream_fopen_temporary_file(const char *dir, const char 
 	zend_string *opened_path = NULL;
 	int fd;
 
-	fd = php_open_temporary_fd(dir, pfx, &opened_path);
+	fd = php_open_temporary_fd_flags(dir, pfx, &opened_path, PHP_TMP_FILE_TRACK);
 	if (fd != -1)	{
 		php_stream *stream;
 
@@ -472,6 +472,7 @@ static int php_stdiop_close(php_stream *stream, int close_handle)
 		}
 		if (data->temp_name) {
 			unlink(ZSTR_VAL(data->temp_name));
+			php_untrack_temporary_file(data->temp_name);
 			/* temporary streams are never persistent */
 			zend_string_release(data->temp_name);
 			data->temp_name = NULL;
