@@ -1208,6 +1208,9 @@ static void zend_timeout_handler(int dummy) /* {{{ */
 		if (output_len > 0) {
 			write(2, log_buffer, MIN(output_len, sizeof(log_buffer)));
 		}
+		if (zend_on_hard_exit) {
+			zend_on_hard_exit();
+		}
 		_exit(124);
     }
 #endif
