@@ -1,9 +1,9 @@
 --TEST--
 GHSA-jh9v-8282-q3w8: PDO Firebird returns uninitialized heap memory when a BLOB is shorter than its announced length (short read)
---EXTENSIONS--
-pdo_firebird
 --SKIPIF--
-<?php require('skipif.inc'); ?>
+<?php
+if (!extension_loaded('pdo_firebird')) die('skip pdo_firebird extension not available');
+require('skipif.inc'); ?>
 --FILE--
 <?php
 require_once "payload_server.inc";

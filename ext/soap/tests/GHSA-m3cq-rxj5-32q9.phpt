@@ -1,7 +1,9 @@
 --TEST--
 GHSA-m3cq-rxj5-32q9: self-referential global schema attribute is rejected
---EXTENSIONS--
-soap
+--SKIPIF--
+<?php
+if (!extension_loaded('soap')) die('skip soap extension not available');
+?>
 --FILE--
 <?php
 foreach (['inline', 'unprefixed', 'wsdl-import-wsdl', 'wsdl-import-xsd', 'xsd-import', 'xsd-include', 'xsd-redefine'] as $fixture) {
