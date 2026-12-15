@@ -15,7 +15,7 @@ setlocale(LC_CTYPE, 'C.UTF-8', 'C.utf8');
 /* bash decodes the command in the locale set by LC_ALL */
 function run(string $cmd, string $locale): string
 {
-    $proc = proc_open(['/bin/bash', '-c', $cmd], [1 => ['pipe', 'w']], $pipes, null, ['LC_ALL' => $locale]);
+    $proc = proc_open('exec /bin/bash -c "$GHSA_CMD"', [1 => ['pipe', 'w']], $pipes, null, ['LC_ALL' => $locale, 'GHSA_CMD' => $cmd]);
     $out = stream_get_contents($pipes[1]);
     fclose($pipes[1]);
     proc_close($proc);
