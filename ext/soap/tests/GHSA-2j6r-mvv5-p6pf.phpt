@@ -42,22 +42,23 @@ $cases = [
 
 foreach ($cases as $name => $groups) {
     file_put_contents($file, <<<WSDL
-    <?xml version="1.0"?>
-    <definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="urn:test" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" targetNamespace="urn:test">
-     <types>
-      <xsd:schema targetNamespace="urn:test" xmlns="http://www.w3.org/2001/XMLSchema">
-       $groups
-       <element name="root"><complexType><group ref="tns:g1"/></complexType></element>
-      </xsd:schema>
-     </types>
-     <message name="m"><part name="p" element="tns:root"/></message>
-     <portType name="pt"><operation name="op"><input message="tns:m"/></operation></portType>
-     <binding name="b" type="tns:pt"><soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
-      <operation name="op"><soap:operation soapAction=""/><input><soap:body use="literal"/></input></operation>
-     </binding>
-     <service name="s"><port name="p1" binding="tns:b"><soap:address location="http://localhost/x"/></port></service>
-    </definitions>
-    WSDL);
+<?xml version="1.0"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="urn:test" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" targetNamespace="urn:test">
+ <types>
+  <xsd:schema targetNamespace="urn:test" xmlns="http://www.w3.org/2001/XMLSchema">
+   $groups
+   <element name="root"><complexType><group ref="tns:g1"/></complexType></element>
+  </xsd:schema>
+ </types>
+ <message name="m"><part name="p" element="tns:root"/></message>
+ <portType name="pt"><operation name="op"><input message="tns:m"/></operation></portType>
+ <binding name="b" type="tns:pt"><soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+  <operation name="op"><soap:operation soapAction=""/><input><soap:body use="literal"/></input></operation>
+ </binding>
+ <service name="s"><port name="p1" binding="tns:b"><soap:address location="http://localhost/x"/></port></service>
+</definitions>
+WSDL
+    );
 
     echo "$name: ";
     try {

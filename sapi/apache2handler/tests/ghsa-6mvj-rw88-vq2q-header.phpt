@@ -13,16 +13,18 @@ EOT;
 
 $code = [
     'index.php' => <<<EOT
-    <?php
-    header('X-Test: ' . chr(1));
-    echo "before\n";
-    flush();
-    echo "after\n";
-    EOT,
+<?php
+header('X-Test: ' . chr(1));
+echo "before\n";
+flush();
+echo "after\n";
+EOT
+    ,
     'error.php' => <<<EOT
-    <?php
-    echo "Error \$_SERVER[REDIRECT_STATUS]\n";
-    EOT,
+<?php
+echo "Error \$_SERVER[REDIRECT_STATUS]\n";
+EOT
+    ,
 ];
 
 $tester = new Apache2Handler\Tester($cfg, $code);

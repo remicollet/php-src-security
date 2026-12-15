@@ -23,28 +23,31 @@ EOT;
 
 $code = [
     'index.php' => <<<EOT
-    <?php
-    function declared() {}
-    function render() {
-        echo "before\n";
-        // The output is not buffered by the server so the script is included while it is written.
-        echo str_repeat('A', 9000) . '<!--#include virtual="/redeclare.php" -->' . str_repeat('B', 9000) . "\n";
-        include __DIR__ . '/included.php';
-        echo "after\n";
-    }
-    render();
-    EOT,
+<?php
+function declared() {}
+function render() {
+    echo "before\n";
+    // The output is not buffered by the server so the script is included while it is written.
+    echo str_repeat('A', 9000) . '<!--#include virtual="/redeclare.php" -->' . str_repeat('B', 9000) . "\n";
+    include __DIR__ . '/included.php';
+    echo "after\n";
+}
+render();
+EOT
+    ,
     'redeclare.php' => <<<EOT
-    <?php
-    function declared() {}
-    echo "redeclare\n";
-    EOT,
+<?php
+function declared() {}
+echo "redeclare\n";
+EOT
+    ,
     'included.php' => <<<EOT
-    <?php
-    // The variable needs the symbol table of the including function.
-    \$included = "included\n";
-    echo \$included;
-    EOT,
+<?php
+// The variable needs the symbol table of the including function.
+\$included = "included\n";
+echo \$included;
+EOT
+    ,
 ];
 
 $tester = new Apache2Handler\Tester($cfg, $code);

@@ -9,18 +9,19 @@ include "skipif.inc"; ?>
 require_once "tester.inc";
 $code = [
     'index.php' => <<<'EOT'
-    <?php
-    ignore_user_abort(true);
-    echo str_repeat('A', 65536);
+<?php
+ignore_user_abort(true);
+echo str_repeat('A', 65536);
+flush();
+usleep(300000);
+for ($i = 0; $i < 32; $i++) {
+    echo str_repeat('B', 65536);
     flush();
-    usleep(300000);
-    for ($i = 0; $i < 32; $i++) {
-        echo str_repeat('B', 65536);
-        flush();
-    }
-    $result = virtual('/child.php');
-    file_put_contents(__DIR__ . '/result', json_encode([$result, connection_aborted()]));
-    EOT,
+}
+$result = virtual('/child.php');
+file_put_contents(__DIR__ . '/result', json_encode([$result, connection_aborted()]));
+EOT
+    ,
     'child.php' => '<?php file_put_contents(__DIR__ . "/child-ran", "yes");',
 ];
 $tester = new Apache2Handler\Tester('', $code);

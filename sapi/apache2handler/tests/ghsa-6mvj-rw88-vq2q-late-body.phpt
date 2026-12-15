@@ -13,13 +13,14 @@ ErrorDocument 413 /error.php
 EOT;
 $code = [
     'index.php' => <<<'EOT'
-    <?php
-    ignore_user_abort(true);
-    http_response_code((int) $_GET['status']);
-    flush();
-    file_get_contents('php://input');
-    echo 'late-output';
-    EOT,
+<?php
+ignore_user_abort(true);
+http_response_code((int) $_GET['status']);
+flush();
+file_get_contents('php://input');
+echo 'late-output';
+EOT
+    ,
     'error.php' => '<?php file_put_contents(__DIR__ . "/error-ran", "yes"); echo "error";',
 ];
 $tester = new Apache2Handler\Tester($cfg, $code);

@@ -9,22 +9,25 @@ require_once "tester.inc";
 
 $code = [
     'index.php' => <<<EOT
-    <?php
-    echo "before\n";
-    var_dump(virtual('/included.php'));
-    var_dump(virtual('/exit.php'));
-    var_dump(virtual('/static.txt'));
-    echo "after\n";
-    EOT,
+<?php
+echo "before\n";
+var_dump(virtual('/included.php'));
+var_dump(virtual('/exit.php'));
+var_dump(virtual('/static.txt'));
+echo "after\n";
+EOT
+    ,
     'included.php' => <<<EOT
-    <?php
-    echo "included\n";
-    EOT,
+<?php
+echo "included\n";
+EOT
+    ,
     'exit.php' => <<<EOT
-    <?php
-    echo "exit\n";
-    exit;
-    EOT,
+<?php
+echo "exit\n";
+exit;
+EOT
+    ,
     'static.txt' => "static\n",
 ];
 
