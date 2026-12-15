@@ -63,7 +63,7 @@ foreach (str_split($body, 65535) as $chunk) {
 }
 $request .= record(5, '');
 
-[$host, $port] = explode(':', $tester->getAddr());
+list($host, $port) = explode(':', $tester->getAddr());
 $socket = fsockopen($host, (int) $port);
 fwrite($socket, $request);
 fclose($socket);

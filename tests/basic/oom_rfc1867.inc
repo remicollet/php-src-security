@@ -8,14 +8,14 @@
 
 const OOM_RFC1867_BOUNDARY = '---------------------------12345';
 
-function oom_rfc1867_part($fh, string $headers, string $body): void
+function oom_rfc1867_part($fh, string $headers, string $body)
 {
     fwrite($fh, '--' . OOM_RFC1867_BOUNDARY . "\r\n" . $headers . "\r\n\r\n" . $body . "\r\n");
 }
 
 /* Writes $bytes bytes of $char, a chunk at a time, so the test itself doesn't
  * need a multi-megabyte string in memory. */
-function oom_rfc1867_fill($fh, int $bytes, string $char = 'A'): void
+function oom_rfc1867_fill($fh, int $bytes, string $char = 'A')
 {
     while ($bytes > 0) {
         $chunk = min($bytes, 1024 * 1024);
@@ -29,7 +29,7 @@ function oom_rfc1867_fill($fh, int $bytes, string $char = 'A'): void
  *
  * $extraIni is passed as additional -d options, for the paths that only run
  * with a given extension configured (mbstring translation, upload progress). */
-function oom_rfc1867_request(callable $writeBody, string $memoryLimit = '8M', array $extraIni = [], ?string $target = null): void
+function oom_rfc1867_request(callable $writeBody, string $memoryLimit = '8M', array $extraIni = [], $target = null)
 {
     $bodyFile = tempnam(sys_get_temp_dir(), 'oom_rfc1867');
     $fh = fopen($bodyFile, 'wb');

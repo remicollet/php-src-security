@@ -871,7 +871,7 @@ function my_mysqli_raw_packet(string $payload, int $packet_number): string
     return substr(pack('V', strlen($payload)), 0, 3) . chr($packet_number) . $payload;
 }
 
-function my_mysqli_test_greet_scramble_over_read(my_mysqli_fake_server_conn $conn): void
+function my_mysqli_test_greet_scramble_over_read(my_mysqli_fake_server_conn $conn)
 {
     // 2048 bytes (the greeting buffer size): only 1 byte is left for the 12 bytes of the second scramble part
     $payload = "\x0a" . str_repeat('x', 2014) . "\0"
@@ -882,7 +882,7 @@ function my_mysqli_test_greet_scramble_over_read(my_mysqli_fake_server_conn $con
     $conn->read();
 }
 
-function my_mysqli_test_rset_field_fixed_block_over_read(my_mysqli_fake_server_conn $conn): void
+function my_mysqli_test_rset_field_fixed_block_over_read(my_mysqli_fake_server_conn $conn)
 {
     // 4096 bytes: the fixed-length block after org_name is 1 byte short
     $name = str_repeat('n', 4069);
@@ -899,7 +899,7 @@ function my_mysqli_test_rset_field_fixed_block_over_read(my_mysqli_fake_server_c
     $conn->read();
 }
 
-function my_mysqli_test_rset_field_no_fixed_block(my_mysqli_fake_server_conn $conn): void
+function my_mysqli_test_rset_field_no_fixed_block(my_mysqli_fake_server_conn $conn)
 {
     // 4096 bytes: the six strings fill the packet, there is nothing left for the length byte
     $catalog = str_repeat('c', 4088);
@@ -915,7 +915,7 @@ function my_mysqli_test_rset_field_no_fixed_block(my_mysqli_fake_server_conn $co
     $conn->read();
 }
 
-function my_mysqli_test_ok_message_at_packet_end(my_mysqli_fake_server_conn $conn): void
+function my_mysqli_test_ok_message_at_packet_end(my_mysqli_fake_server_conn $conn)
 {
     // 4096 bytes: the message ends at the last byte of the packet, without a NUL byte
     $payload = "\x00\x00\x00\x02\x00\x00\x00" . "\xfc" . pack('v', 4086) . str_repeat('i', 4086);

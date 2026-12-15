@@ -14,7 +14,7 @@ function ghsa_wxf2_inputs(): array
 }
 
 /* Print the escaped command and each argument the shell passed to printf */
-function ghsa_wxf2_run(callable $exec): void
+function ghsa_wxf2_run(callable $exec)
 {
     foreach (ghsa_wxf2_inputs() as $input) {
         $escaped = escapeshellcmd($input);

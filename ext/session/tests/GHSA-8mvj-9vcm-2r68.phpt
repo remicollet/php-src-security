@@ -16,7 +16,7 @@ mkdir($savePath . '/sess_x', 0777, true);
 touch($savePath . '/sess_existing');
 session_save_path($savePath);
 
-function probe(string $id): void {
+function probe(string $id) {
     session_id($id);
     var_dump(session_start(), session_id() === $id);
     session_destroy();

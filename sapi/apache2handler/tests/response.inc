@@ -176,7 +176,7 @@ class Response
      *
      * @return int|null
      */
-    public function getStatus(): ?int
+    public function getStatus()
     {
         return $this->status;
     }
@@ -188,7 +188,7 @@ class Response
      *
      * @return string|null
      */
-    public function getHeader(string $name): ?string
+    public function getHeader(string $name)
     {
         return $this->headers[strtolower($name)] ?? null;
     }
@@ -198,7 +198,7 @@ class Response
      *
      * @return string|null
      */
-    public function getBody(): ?string
+    public function getBody()
     {
         return $this->checkIfValid() ? $this->body : null;
     }
@@ -232,7 +232,7 @@ class Response
     /**
      * Debug response output
      */
-    public function debugOutput(): void
+    public function debugOutput()
     {
         echo ">>> Response\n";
         echo "---------------------------------------\n";
@@ -276,7 +276,7 @@ class Response
      *
      * @param bool $noBody
      */
-    private function processData(bool $noBody): void
+    private function processData(bool $noBody)
     {
         if (is_null($this->rawData) || strpos($this->rawData, self::HEADER_SEPARATOR) === false) {
             return;

@@ -220,7 +220,7 @@ class Tester
      *
      * @return string|null
      */
-    static private function queryApxs(string $name): ?string
+    static private function queryApxs(string $name)
     {
         static $apxs = null;
 
@@ -322,7 +322,7 @@ class Tester
      *
      * @return string|null
      */
-    static private function getSharedModule(string $name): ?string
+    static private function getSharedModule(string $name)
     {
         $path = self::findModuleDir() . '/mod_' . $name . '.so';
 
@@ -346,7 +346,7 @@ class Tester
      *
      * @return string|null
      */
-    static private function getMpm(): ?string
+    static private function getMpm()
     {
         $staticMpms = array_intersect(['prefork', 'worker', 'event'], self::getStaticModules());
         if ($staticMpms) {
@@ -366,7 +366,7 @@ class Tester
      *
      * @return string|null List for LD_PRELOAD or null if a runtime is not available.
      */
-    static private function getPreload(): ?string
+    static private function getPreload()
     {
         static $preload = false;
 
@@ -475,7 +475,7 @@ class Tester
     public function start(
         array $extraArgs = [],
         array $iniEntries = [],
-        ?array $envVars = null
+        $envVars = null
     ) {
         $this->makeSourceFiles();
         $this->createIni($iniEntries);
@@ -495,7 +495,7 @@ class Tester
         $this->trace('Starting the server using command:', $cmd, true);
 
         if ($envVars === null) {
-            $envVars = getenv();
+            $envVars = $_ENV;
         }
         // Use only the created php.ini
         $envVars['PHP_INI_SCAN_DIR'] = '';
@@ -857,7 +857,7 @@ class Tester
     /**
      * Create the source code files in the document root.
      */
-    private function makeSourceFiles(): void
+    private function makeSourceFiles()
     {
         $files = is_array($this->code) ? $this->code : [self::DEFAULT_SCRIPT => $this->code];
         foreach ($files as $name => $content) {
@@ -911,7 +911,7 @@ class Tester
     /**
      * Print all logs.
      */
-    public function printLogs(): void
+    public function printLogs()
     {
         $logFile = $this->getFile(self::FILE_EXT_LOG_ERR);
         if (is_file($logFile)) {
@@ -1011,7 +1011,7 @@ class Tester
         string $title,
         $message = null,
         bool $isCommand = false
-    ): void {
+    ) {
         if ($this->debug) {
             echo "\n";
             echo ">>> $title\n";

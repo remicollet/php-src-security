@@ -8,7 +8,7 @@ if (!extension_loaded('soap')) die('skip soap extension not available');
 soap.wsdl_cache_enabled=0
 --FILE--
 <?php
-function server(int $n): void
+function server(int $n)
 {
     $groups = '';
     for ($i = 1; $i <= $n; $i++) {
