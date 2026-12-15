@@ -35,7 +35,7 @@ Warning: mysqli::__construct(): GREET packet shorter than expected in %s on line
 
 Warning: mysqli::__construct(): Error while reading greeting packet. PID=%d in %s on line %d
 
-Warning: mysqli::__construct(): [2002]  (trying to connect via (null)) in %s
+Warning: mysqli::__construct(): [2002]  (trying to connect via %s) in %s
 
 Warning: mysqli::__construct(): (HY000/2002):  in %s
 done!
