@@ -2,7 +2,7 @@
 GHSA-8w5p-3fr7-83xp (shell metacharacter after UTF-8 cannot use its escape as a GBK trail byte)
 --SKIPIF--
 <?php
-if (PHP_OS_FAMILY === 'Windows') die('skip not for Windows');
+if (substr(PHP_OS, 0, 3) === 'WIN') die('skip not for Windows');
 if (!setlocale(LC_CTYPE, 'C.UTF-8', 'C.utf8')) die('skip C.UTF-8 locale not available');
 if (!setlocale(LC_CTYPE, 'zh_CN.GBK', 'zh_CN.gbk')) die('skip zh_CN.GBK locale not available');
 if (!is_executable('/bin/bash')) die('skip /bin/bash not available');

@@ -2,7 +2,7 @@
 GHSA-8w5p-3fr7-83xp (UTF-8 mode uses only UTF-8 for commands on a double-byte ANSI code page)
 --SKIPIF--
 <?php
-if (PHP_OS_FAMILY !== 'Windows') die('skip only for Windows');
+if (substr(PHP_OS, 0, 3) !== 'WIN') die('skip only for Windows');
 if (!sapi_windows_cp_is_utf8()) die('skip needs UTF-8 mode');
 if (!in_array(sapi_windows_cp_get('ansi'), [932, 936, 949, 950], true)) {
     die('skip needs a double-byte ANSI code page');

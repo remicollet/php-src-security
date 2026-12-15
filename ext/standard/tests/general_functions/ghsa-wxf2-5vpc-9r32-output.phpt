@@ -4,8 +4,8 @@ GHSA-8w5p-3fr7-83xp (ambiguous multibyte shell syntax is neutralized on every pl
 <?php
 /* Windows splits characters by the command decoder, not the C runtime locale.
  * See ghsa-wxf2-5vpc-9r32-win32.phpt. */
-if (PHP_OS_FAMILY === 'Windows') die('skip not for Windows');
-$locales = PHP_OS_FAMILY === 'Windows'
+if (substr(PHP_OS, 0, 3) === 'WIN') die('skip not for Windows');
+$locales = substr(PHP_OS, 0, 3) === 'WIN'
     ? ['.936', 'Chinese_China.936']
     : ['zh_CN.GBK', 'zh_CN.gbk'];
 foreach ($locales as $locale) {
@@ -17,7 +17,7 @@ die('skip GBK locale not available');
 ?>
 --FILE--
 <?php
-$locales = PHP_OS_FAMILY === 'Windows'
+$locales = substr(PHP_OS, 0, 3) === 'WIN'
     ? ['.936', 'Chinese_China.936']
     : ['zh_CN.GBK', 'zh_CN.gbk'];
 foreach ($locales as $locale) {
@@ -28,7 +28,7 @@ foreach ($locales as $locale) {
 
 $cmdMetacharacters = ['|', '`', '\\', '^', '{', '}', '~', '%', '!', '"', "'"];
 foreach ($cmdMetacharacters as $meta) {
-    if (PHP_OS_FAMILY !== 'Windows' && ($meta === '%' || $meta === '!')) {
+    if (substr(PHP_OS, 0, 3) !== 'WIN' && ($meta === '%' || $meta === '!')) {
         echo bin2hex($meta), ": not shell syntax\n";
         continue;
     }
@@ -37,11 +37,11 @@ foreach ($cmdMetacharacters as $meta) {
 }
 
 /* Some libc implementations accept the shell's quote delimiter as a trail byte. */
-$delimiter = PHP_OS_FAMILY === 'Windows' ? '"' : "'";
+$delimiter = substr(PHP_OS, 0, 3) === 'WIN' ? '"' : "'";
 $input = "\x81" . $delimiter;
 echo 'arg delimiter: ', (strpos(escapeshellarg($input), $input) !== false) ? 'RAW' : 'safe', "\n";
 foreach (['%', '!', '\\'] as $meta) {
-    if (PHP_OS_FAMILY !== 'Windows') {
+    if (substr(PHP_OS, 0, 3) !== 'WIN') {
         echo 'arg ', bin2hex($meta), ": not shell syntax\n";
         continue;
     }

@@ -2,7 +2,7 @@
 GHSA-8w5p-3fr7-83xp (neutralize multibyte shell syntax before a byte-oriented shell)
 --SKIPIF--
 <?php
-if (PHP_OS_FAMILY === 'Windows') die('skip not for Windows');
+if (substr(PHP_OS, 0, 3) === 'WIN') die('skip not for Windows');
 if (!setlocale(LC_CTYPE, 'zh_CN.GBK', 'zh_CN.gbk')) die('skip zh_CN.GBK locale not available');
 ?>
 --FILE--

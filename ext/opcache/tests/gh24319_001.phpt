@@ -16,7 +16,7 @@ covers protected shared-memory reads.
 if (!extension_loaded('Zend OPcache')) die('skip opcache extension not available');
 if (!extension_loaded('pcntl')) die('skip pcntl extension not available');
 if (getenv('SKIP_SLOW_TESTS')) die('skip slow test');
-if (PHP_OS_FAMILY === 'Windows') die('skip Unix symlinks required');
+if (substr(PHP_OS, 0, 3) === 'WIN') die('skip Unix symlinks required');
 if (!function_exists('stream_socket_pair')) die('skip stream_socket_pair required');
 ?>
 --INI--
