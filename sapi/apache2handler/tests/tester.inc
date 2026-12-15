@@ -203,7 +203,7 @@ class Tester
             return is_file($modulePath) ? $modulePath : false;
         }
 
-        foreach (['/libs/libphp.so', '/.libs/libphp.so'] as $relativePath) {
+        foreach (['/libs/libphp7.so', '/.libs/libphp7.so'] as $relativePath) {
             $modulePath = self::getBuildDir() . $relativePath;
             if (is_file($modulePath)) {
                 return $modulePath;
@@ -690,7 +690,7 @@ class Tester
         foreach (array_merge(['mpm_' . $mpm], self::REQUIRED_MODULES) as $name) {
             $config[] = $this->getLoadModule($name);
         }
-        $config[] = 'LoadModule php_module "' . self::findModule() . '"';
+        $config[] = 'LoadModule php7_module "' . self::findModule() . '"';
         $config[] = 'PHPINIDir "' . $this->getFile(self::FILE_EXT_INI) . '"';
         $config[] = 'StartServers 1';
         if ($mpm === 'prefork') {
