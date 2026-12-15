@@ -29,7 +29,7 @@ $tester = new Apache2Handler\Tester($cfg, $code);
 $tester->start();
 $tester->expectLogStartNotices();
 $tester->request()->expectStatus(500)->expectBody('Error 500');
-$tester->request(uri: '/error.php')->expectStatus(200);
+$tester->request('', [], '/error.php')->expectStatus(200);
 $tester->terminate();
 $tester->expectLogTerminatingNotices();
 $tester->close();

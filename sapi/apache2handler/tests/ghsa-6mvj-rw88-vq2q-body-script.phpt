@@ -29,13 +29,13 @@ $code = [
 $tester = new Apache2Handler\Tester($cfg, $code);
 $tester->start();
 $tester->expectLogStartNotices();
-$tester->request(headers: ['Transfer-Encoding' => 'chunked'], body: "4\r\ntest\r\ninvalid\r\n")
+$tester->request('', ['Transfer-Encoding' => 'chunked'], null, null, "4\r\ntest\r\ninvalid\r\n")
     ->expectStatus(400)
     ->expectBody('Error 400');
-$tester->request(body: 'too long body')
+$tester->request('', [], null, null, 'too long body')
     ->expectStatus(413)
     ->expectBody('Error 413');
-$tester->request(body: 'test')
+$tester->request('', [], null, null, 'test')
     ->expectStatus(200)
     ->expectBody(['string(4) "test"', 'after']);
 $tester->terminate();

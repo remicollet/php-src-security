@@ -21,7 +21,7 @@ $code = [
 $tester = new Apache2Handler\Tester($cfg, $code);
 $tester->start();
 $tester->expectLogStartNotices();
-$tester->request(uri: '/missing.php')
+$tester->request('', [], '/missing.php')
     ->expectStatus(404)
     ->expectBody('Error 404 /missing.php');
 $tester->terminate();

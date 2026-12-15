@@ -28,12 +28,18 @@ $tester = new Apache2Handler\Tester($cfg, $code);
 $tester->start();
 $tester->expectLogStartNotices();
 $tester->request(
-    headers: ['Content-Type' => 'application/x-www-form-urlencoded', 'Transfer-Encoding' => 'chunked'],
-    body: "invalid\r\n"
+    '',
+    ['Content-Type' => 'application/x-www-form-urlencoded', 'Transfer-Encoding' => 'chunked'],
+    null,
+    null,
+    "invalid\r\n"
 )->expectStatus(400)->expectBody('Error 400');
 $tester->request(
-    headers: ['Content-Type' => 'multipart/form-data; boundary=boundary', 'Transfer-Encoding' => 'chunked'],
-    body: dechex(strlen($multipart)) . "\r\n$multipart\r\ninvalid\r\n"
+    '',
+    ['Content-Type' => 'multipart/form-data; boundary=boundary', 'Transfer-Encoding' => 'chunked'],
+    null,
+    null,
+    dechex(strlen($multipart)) . "\r\n$multipart\r\ninvalid\r\n"
 )->expectStatus(400)->expectBody('Error 400');
 $tester->request()->expectStatus(200)->expectBody('Test');
 $tester->terminate();
