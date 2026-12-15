@@ -1,7 +1,9 @@
 --TEST--
 GHSA-m3cq-rxj5-32q9: attribute refs to a named global attribute still resolve
---EXTENSIONS--
-soap
+--SKIPIF--
+<?php
+if (!extension_loaded('soap')) die('skip soap extension not available');
+?>
 --FILE--
 <?php
 $client = new SoapClient(__DIR__ . '/GHSA-m3cq-rxj5-32q9/ref.wsdl', ['cache_wsdl' => WSDL_CACHE_NONE]);

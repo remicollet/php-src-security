@@ -1,7 +1,9 @@
 --TEST--
 GHSA-2j6r-mvv5-p6pf: Stack overflow on a deep chain of schema group references
---EXTENSIONS--
-soap
+--SKIPIF--
+<?php
+if (!extension_loaded('soap')) die('skip soap extension not available');
+?>
 --INI--
 soap.wsdl_cache_enabled=0
 --FILE--

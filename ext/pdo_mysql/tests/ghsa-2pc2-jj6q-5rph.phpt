@@ -1,9 +1,8 @@
 --TEST--
 GHSA-2pc2-jj6q-5rph: SQL injection with gb18030 (PDO::quote and emulated prepares)
---EXTENSIONS--
-pdo_mysql
 --SKIPIF--
 <?php
+if (!extension_loaded('pdo_mysql')) die('skip pdo_mysql extension not available');
 require_once __DIR__ . '/mysql_pdo_test.inc';
 MySQLPDOTest::skip();
 try {

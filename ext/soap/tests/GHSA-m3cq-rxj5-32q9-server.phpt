@@ -1,7 +1,9 @@
 --TEST--
 GHSA-m3cq-rxj5-32q9: SoapServer rejects a self-referential global attribute from an unused imported schema
---EXTENSIONS--
-soap
+--SKIPIF--
+<?php
+if (!extension_loaded('soap')) die('skip soap extension not available');
+?>
 --FILE--
 <?php
 new SoapServer(__DIR__ . '/GHSA-m3cq-rxj5-32q9/server.wsdl', ['cache_wsdl' => WSDL_CACHE_NONE]);

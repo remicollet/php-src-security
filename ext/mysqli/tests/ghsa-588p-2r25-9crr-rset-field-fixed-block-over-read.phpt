@@ -1,7 +1,9 @@
 --TEST--
 GHSA-588p-2r25-9crr (Heap over-reads in mysqlnd packet parsers - rset field fixed block over-read)
---EXTENSIONS--
-mysqli
+--SKIPIF--
+<?php
+if (!extension_loaded('mysqli')) die('skip mysqli extension not available');
+?>
 --INI--
 mysqlnd.net_cmd_buffer_size=4096
 --FILE--
