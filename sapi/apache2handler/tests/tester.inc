@@ -124,7 +124,7 @@ class Tester
     static public function clean($backTraceIndex = 1)
     {
         $filePrefix = self::getCallerFileName($backTraceIndex);
-        if (str_ends_with($filePrefix, 'clean.')) {
+        if (substr($filePrefix, -6) === 'clean.') {
             $filePrefix = substr($filePrefix, 0, -6);
         }
 
