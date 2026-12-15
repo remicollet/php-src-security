@@ -30,6 +30,6 @@ foreach (glob($dir . '/*') as $file) {
 @rmdir($dir);
 ?>
 --EXPECTF--
-Fatal error: Allowed memory size of 8388608 bytes exhausted %S(tried to allocate %d bytes) in Unknown on line 0
+stderr: Fatal error: Allowed memory size of 8388608 bytes exhausted %S(tried to allocate %d bytes) in Unknown on line 0
 array(0) {
 }
