@@ -17,7 +17,7 @@ echo bin2hex($escaped), "\n";
 
 $locale = setlocale(LC_CTYPE, 'zh_CN.GBK', 'zh_CN.gbk');
 setlocale(LC_CTYPE, 'C.UTF-8', 'C.utf8');
-$proc = proc_open(['/bin/bash', '-c', 'false ' . $escaped], [], $pipes, null, ['LC_ALL' => $locale]);
+$proc = proc_open('exec /bin/bash -c "$GHSA_CMD"', [], $pipes, null, ['LC_ALL' => $locale, 'GHSA_CMD' => 'false ' . $escaped]);
 var_dump(proc_close($proc));
 ?>
 --EXPECT--
