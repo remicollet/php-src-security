@@ -68,7 +68,7 @@ $socket = fsockopen($host, (int) $port);
 fwrite($socket, $request);
 fclose($socket);
 
-$tester->expectLogPattern('/child \d+ exited with code \d+/', timeoutSeconds: 5);
+$tester->expectLogPattern('/child \d+ exited with code \d+/');
 var_dump(glob($uploadDir . '/*'));
 
 $tester->terminate();
