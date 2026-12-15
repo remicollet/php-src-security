@@ -17,11 +17,12 @@ $process->wait();
 try {
     $conn = new mysqli("127.0.0.1", "root", "", "", $port);
     var_dump($conn->select_db("test"));
+    $conn->close();
 } catch (mysqli_sql_exception $e) {
     echo $e->getMessage(), PHP_EOL;
 }
 
-$process->terminate();
+$process->terminate(true);
 
 print "done!";
 ?>
@@ -34,4 +35,6 @@ print "done!";
 [*] Received: 050000000274657374
 [*] Sending - OK [message at the packet end]: 4096 bytes
 bool(true)
+[*] Received: 0100000001
+[*] Server finished
 done!
