@@ -19,7 +19,7 @@ $code = [
         flush();
     }
     $result = virtual('/child.php');
-    file_put_contents(__DIR__ . '/result', json_encode([$result, connection_aborted()]));
+    file_put_contents(__DIR__ . '/result', var_export($result, true) . ',' . connection_aborted());
     EOT,
     'child.php' => '<?php file_put_contents(__DIR__ . "/child-ran", "yes");',
 ];
@@ -37,7 +37,7 @@ for ($i = 0; $i < 100 && !file_exists($result); $i++) {
     usleep(50000);
     clearstatcache();
 }
-if (!file_exists($result) || file_get_contents($result) !== '[true,1]'
+if (!file_exists($result) || file_get_contents($result) !== 'true,1'
         || !file_exists($tester->getDocRoot() . '/child-ran')) {
     $tester->error('virtual() did not run after the ignored disconnect');
 }
