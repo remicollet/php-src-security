@@ -68,7 +68,14 @@ $socket = fsockopen($host, (int) $port);
 fwrite($socket, $request);
 fclose($socket);
 
-$tester->expectLogPattern('/child \d+ exited with code \d+/');
+/* Wait until the child exits */
+$exited = false;
+while (!$exited && ($lines = $tester->getLogLines(1, true))) {
+    $exited = preg_match('/child \d+ exited with code \d+/', $lines[0]) === 1;
+}
+if (!$exited) {
+    echo "The child did not exit\n";
+}
 var_dump(glob($uploadDir . '/*'));
 
 $tester->terminate();
