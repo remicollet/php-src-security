@@ -1,9 +1,8 @@
 --TEST--
 GHSA-2pc2-jj6q-5rph: SQL injection with gb18030 (mysqli_real_escape_string)
---EXTENSIONS--
-mysqli
 --SKIPIF--
 <?php
+if (!extension_loaded('mysqli')) die('skip mysqli extension not available');
 require_once 'skipifconnectfailure.inc';
 require_once 'connect.inc';
 mysqli_report(MYSQLI_REPORT_OFF);

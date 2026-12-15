@@ -7,10 +7,9 @@ the final target is recompiled. Script enumeration must distinguish direct
 entries from aliases using a consistent snapshot. A conversion whose normalized
 target is the entry itself must not create an alias cycle. Protected shared
 memory is enabled to ensure that read-side atomic operations do not write.
---EXTENSIONS--
-opcache
 --SKIPIF--
 <?php
+if (!extension_loaded('Zend OPcache')) die('skip opcache extension not available');
 if (PHP_OS_FAMILY === 'Windows') die('skip Unix symlinks required');
 ?>
 --INI--

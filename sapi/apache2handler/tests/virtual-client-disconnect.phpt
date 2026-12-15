@@ -1,9 +1,9 @@
 --TEST--
 Apache: virtual() still runs after an ignored client disconnect
---EXTENSIONS--
-sockets
 --SKIPIF--
-<?php include "skipif.inc"; ?>
+<?php
+if (!extension_loaded('sockets')) die('skip sockets extension not available');
+include "skipif.inc"; ?>
 --FILE--
 <?php
 require_once "tester.inc";
