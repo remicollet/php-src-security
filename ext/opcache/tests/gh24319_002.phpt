@@ -10,7 +10,7 @@ memory is enabled to ensure that read-side atomic operations do not write.
 --SKIPIF--
 <?php
 if (!extension_loaded('Zend OPcache')) die('skip opcache extension not available');
-if (PHP_OS_FAMILY === 'Windows') die('skip Unix symlinks required');
+if (substr(PHP_OS, 0, 3) === 'WIN') die('skip Unix symlinks required');
 ?>
 --INI--
 opcache.enable=1

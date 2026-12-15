@@ -2,7 +2,7 @@
 GHSA-8w5p-3fr7-83xp (digit after UTF-8 cannot start a GB18030 character that takes shell syntax)
 --SKIPIF--
 <?php
-if (PHP_OS_FAMILY === 'Windows') die('skip not for Windows');
+if (substr(PHP_OS, 0, 3) === 'WIN') die('skip not for Windows');
 if (!setlocale(LC_CTYPE, 'C.UTF-8', 'C.utf8')) die('skip C.UTF-8 locale not available');
 if (!setlocale(LC_CTYPE, 'zh_CN.GB18030', 'zh_CN.gb18030')) die('skip zh_CN.GB18030 locale not available');
 if (!is_executable('/bin/bash')) die('skip /bin/bash not available');

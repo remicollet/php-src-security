@@ -2,7 +2,7 @@
 GHSA-8w5p-3fr7-83xp (UTF-8 text is kept and means the same to the shell)
 --SKIPIF--
 <?php
-if (PHP_OS_FAMILY === 'Windows') die('skip not for Windows');
+if (substr(PHP_OS, 0, 3) === 'WIN') die('skip not for Windows');
 if (!setlocale(LC_CTYPE, 'C.UTF-8', 'C.utf8', 'en_US.UTF-8', 'en_US.utf8')) die('skip UTF-8 locale not available');
 ?>
 --FILE--
