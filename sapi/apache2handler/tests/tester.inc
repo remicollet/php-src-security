@@ -966,7 +966,7 @@ class Tester
         do {
             // Check the status first so the last lines of the stopped server are read.
             $running = proc_get_status($this->masterProcess)['running'];
-            array_push($this->logLines, ...$this->getLogLines());
+            $this->logLines = array_merge($this->logLines, $this->getLogLines());
             while ($this->logLines) {
                 $line = array_shift($this->logLines);
                 $this->trace('LOG LINE: ' . $line);
