@@ -48,7 +48,7 @@ $tester->request()->expectBody([
     str_repeat('B', 9000),
     'shutdown',
 ]);
-$tester->request(uri: '/fatal.php')->expectBody('fatal');
+$tester->request('', [], '/fatal.php')->expectBody('fatal');
 $tester->terminate();
 $tester->expectLogTerminatingNotices();
 $tester->close();

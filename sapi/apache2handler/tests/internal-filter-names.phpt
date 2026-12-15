@@ -18,7 +18,7 @@ $code = [
 $tester = new Apache2Handler\Tester($cfg, $code);
 $tester->start();
 $tester->expectLogStartNotices();
-$tester->request(uri: '/static.txt')->expectStatus(200)->expectBody('static');
+$tester->request('', [], '/static.txt')->expectStatus(200)->expectBody('static');
 $tester->request()->expectStatus(200)->expectBody('php');
 $tester->terminate();
 $tester->expectLogTerminatingNotices();

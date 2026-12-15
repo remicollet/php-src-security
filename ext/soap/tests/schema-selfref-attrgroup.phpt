@@ -33,7 +33,7 @@ try {
 	$c = new SoapClient($file, ['exceptions' => true, 'cache_wsdl' => WSDL_CACHE_NONE]);
 	echo "parsed ok\n";
 } catch (Throwable $e) {
-	echo $e::class, ": ", substr($e->getMessage(), 0, 120), "\n";
+	echo get_class($e), ": ", substr($e->getMessage(), 0, 120), "\n";
 }
 echo "done\n";
 ?>

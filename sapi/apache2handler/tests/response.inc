@@ -85,7 +85,7 @@ class Response
      *
      * @return Response
      */
-    public function expectBody(string|array $body): Response
+    public function expectBody($body): Response
     {
         if ($multiLine = is_array($body)) {
             $body = implode("\n", $body);
@@ -278,7 +278,7 @@ class Response
      */
     private function processData(bool $noBody): void
     {
-        if (is_null($this->rawData) || ! str_contains($this->rawData, self::HEADER_SEPARATOR)) {
+        if (is_null($this->rawData) || strpos($this->rawData, self::HEADER_SEPARATOR) === false) {
             return;
         }
         list ($rawHeaders, $data) = explode(self::HEADER_SEPARATOR, $this->rawData, 2);

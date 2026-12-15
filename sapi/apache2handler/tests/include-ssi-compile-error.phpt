@@ -56,7 +56,7 @@ $tester->request()->expectBody([
     'included',
     'after',
 ]);
-$tester->request(uri: '/included.php')->expectBody('included');
+$tester->request('', [], '/included.php')->expectBody('included');
 $tester->terminate();
 $tester->expectLogTerminatingNotices();
 $tester->close();

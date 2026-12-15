@@ -14,10 +14,10 @@ http_response_code(404);
 echo apache_request_headers()['X-Request'], ' ', apache_response_headers()['X-Response'], "\n";
 EOT;
 
-$tester = new Apache2Handler\Tester(code: $code);
+$tester = new Apache2Handler\Tester('', $code);
 $tester->start();
 $tester->expectLogStartNotices();
-$tester->request(headers: ['X-Request' => 'request'])
+$tester->request('', ['X-Request' => 'request'])
     ->expectStatus(404)
     ->expectHeader('X-Response', 'response')
     ->expectBody('request response');
