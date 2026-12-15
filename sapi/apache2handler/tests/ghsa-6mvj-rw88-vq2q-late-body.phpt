@@ -31,7 +31,7 @@ foreach ([200, 204, 304] as $status) {
         $responses[0]->expectStatus($status)->expectEmptyBody();
     }
 }
-$responses = $tester->rawRequest("HEAD /index.php?status=200 HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\nZZZZ\r\n", 1, noBody: true);
+$responses = $tester->rawRequest("HEAD /index.php?status=200 HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\nZZZZ\r\n", 1, 30, true);
 $responses[0]->expectStatus(200)->expectEmptyBody();
 if (file_exists($tester->getDocRoot() . '/error-ran')) {
     $tester->error('ErrorDocument ran after the response started');

@@ -41,7 +41,7 @@ $tester = new Apache2Handler\Tester($cfg, $code);
 $tester->start();
 $tester->expectLogStartNotices();
 $tester->request()->expectBody(['before', 'shutdown']);
-$tester->request(uri: '/health.php')->expectBody('ok');
+$tester->request('', [], '/health.php')->expectBody('ok');
 $tester->terminate();
 $tester->expectLogTerminatingNotices();
 $tester->close();

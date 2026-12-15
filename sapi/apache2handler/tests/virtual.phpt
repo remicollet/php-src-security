@@ -28,7 +28,7 @@ $code = [
     'static.txt' => "static\n",
 ];
 
-$tester = new Apache2Handler\Tester(code: $code);
+$tester = new Apache2Handler\Tester('', $code);
 $tester->start();
 $tester->expectLogStartNotices();
 $tester->request()->expectBody([

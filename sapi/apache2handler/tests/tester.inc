@@ -80,7 +80,7 @@ class Tester
      *
      * @var string|array
      */
-    private string|array $code;
+    private $code;
 
     /**
      * @var string
@@ -124,7 +124,7 @@ class Tester
     static public function clean($backTraceIndex = 1)
     {
         $filePrefix = self::getCallerFileName($backTraceIndex);
-        if (str_ends_with($filePrefix, 'clean.')) {
+        if ((substr($filePrefix, -strlen('clean.')) === 'clean.')) {
             $filePrefix = substr($filePrefix, 0, -6);
         }
 
@@ -196,7 +196,7 @@ class Tester
      *
      * @return bool|string
      */
-    static public function findModule(): bool|string
+    static public function findModule()
     {
         $modulePath = getenv('TEST_APACHE_MODULE');
         if ($modulePath) {
@@ -242,7 +242,7 @@ class Tester
      *
      * @return bool|string
      */
-    static public function findExecutable(): bool|string
+    static public function findExecutable()
     {
         static $httpdPath = null;
 
@@ -279,7 +279,7 @@ class Tester
      *
      * @return bool|string
      */
-    static public function findModuleDir(): bool|string
+    static public function findModuleDir()
     {
         static $moduleDir = null;
 
@@ -453,7 +453,7 @@ class Tester
      */
     public function __construct(
         string $configTemplate = '',
-        string|array $code = '',
+        $code = '',
         string $fileName = null,
         bool $debug = null
     ) {
@@ -475,7 +475,7 @@ class Tester
     public function start(
         array $extraArgs = [],
         array $iniEntries = [],
-        ?array $envVars = null,
+        ?array $envVars = null
     ) {
         $this->makeSourceFiles();
         $this->createIni($iniEntries);
@@ -539,10 +539,10 @@ class Tester
         string $uri = null,
         string $method = null,
         string $body = null,
-        int $readTimeout = 30,
+        int $readTimeout = 30
     ): Response {
         if ($this->hasError()) {
-            return $this->createResponse(expectInvalid: true);
+            return $this->createResponse(null, true);
         }
 
         $method ??= is_null($body) ? 'GET' : 'POST';
@@ -604,7 +604,7 @@ class Tester
 
         $responses = [];
         while ($data !== '' && $data !== false) {
-            $responses[] = $response = $this->createResponse($data, noBody: $noBody);
+            $responses[] = $response = $this->createResponse($data, false, $noBody);
             if ($this->debug) {
                 $response->debugOutput();
             }
@@ -1009,7 +1009,7 @@ class Tester
      */
     private function trace(
         string $title,
-        string|array $message = null,
+        $message = null,
         bool $isCommand = false
     ): void {
         if ($this->debug) {

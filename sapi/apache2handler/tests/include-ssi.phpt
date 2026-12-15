@@ -54,12 +54,12 @@ $tester->request()->expectBody([
     '',
     'after',
 ]);
-$tester->request(uri: '/filtered.php')->expectBody([
+$tester->request('', [], '/filtered.php')->expectBody([
     'before',
     'included',
     'after',
 ]);
-$tester->request(uri: '/page.shtml')->expectBody([
+$tester->request('', [], '/page.shtml')->expectBody([
     'page',
     'included',
 ]);
