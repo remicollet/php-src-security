@@ -1,9 +1,9 @@
 --TEST--
 GHSA-8mvj-9vcm-2r68 (SessionHandler::destroy() unlinks paths outside save_path)
---EXTENSIONS--
-session
 --SKIPIF--
-<?php include('skipif.inc'); ?>
+<?php
+if (!extension_loaded('session')) die('skip session extension not available');
+include('skipif.inc'); ?>
 --INI--
 session.save_handler=files
 session.use_cookies=0

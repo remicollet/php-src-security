@@ -1,7 +1,9 @@
 --TEST--
 SOAP XML Schema: self-referential group fix-up recursion is rejected
---EXTENSIONS--
-soap
+--SKIPIF--
+<?php
+if (!extension_loaded('soap')) die('skip soap extension not available');
+?>
 --FILE--
 <?php
 $wsdl = '<?xml version="1.0"?>
