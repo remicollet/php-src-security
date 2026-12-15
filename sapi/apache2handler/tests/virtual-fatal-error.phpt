@@ -13,45 +13,50 @@ EOT;
 
 $code = [
     'index.php' => <<<EOT
-    <?php
-    function deep(\$depth, \$fatal) {
-        \$a = \$b = \$c = \$d = \$e = \$depth;
-        if (\$depth) {
-            return deep(\$depth - 1, \$fatal);
-        }
-        if (\$fatal) {
-            trigger_error('fatal', E_USER_ERROR);
-        }
+<?php
+function deep(\$depth, \$fatal) {
+    \$a = \$b = \$c = \$d = \$e = \$depth;
+    if (\$depth) {
+        return deep(\$depth - 1, \$fatal);
     }
-    register_shutdown_function(function () {
-        echo "shutdown\n";
-    });
-    echo "before\n";
-    virtual('/' . (\$_GET['include'] ?? 'fatal') . '.php');
-    deep(20000, false);
-    echo "after\n";
-    EOT,
+    if (\$fatal) {
+        trigger_error('fatal', E_USER_ERROR);
+    }
+}
+register_shutdown_function(function () {
+    echo "shutdown\n";
+});
+echo "before\n";
+virtual('/' . (\$_GET['include'] ?? 'fatal') . '.php');
+deep(20000, false);
+echo "after\n";
+EOT
+    ,
     'fatal.php' => <<<EOT
-    <?php
-    echo "fatal\n";
-    deep(20000, true);
-    EOT,
+<?php
+echo "fatal\n";
+deep(20000, true);
+EOT
+    ,
     'nested.php' => <<<EOT
-    <?php
-    echo "nested\n";
-    virtual('/fatal.php');
-    deep(20000, false);
-    echo "nested after\n";
-    EOT,
+<?php
+echo "nested\n";
+virtual('/fatal.php');
+deep(20000, false);
+echo "nested after\n";
+EOT
+    ,
     'invalid.php' => <<<EOT
-    <?php
-    function deep() {}
-    echo "invalid\n";
-    EOT,
+<?php
+function deep() {}
+echo "invalid\n";
+EOT
+    ,
     'success.php' => <<<EOT
-    <?php
-    echo "success\n";
-    EOT,
+<?php
+echo "success\n";
+EOT
+    ,
 ];
 
 $tester = new Apache2Handler\Tester($cfg, $code);

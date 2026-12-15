@@ -22,26 +22,30 @@ EOT;
 
 $code = [
     'index.php' => <<<EOT
-    <?php
-    echo "before\n";
-    virtual('/page.shtml');
-    echo "after\n";
-    EOT,
+<?php
+echo "before\n";
+virtual('/page.shtml');
+echo "after\n";
+EOT
+    ,
     'filtered.php' => <<<EOT
-    <?php
-    echo "before\n";
-    echo '<!--#include virtual="/included.php" -->';
-    flush();
-    echo "after\n";
-    EOT,
+<?php
+echo "before\n";
+echo '<!--#include virtual="/included.php" -->';
+flush();
+echo "after\n";
+EOT
+    ,
     'page.shtml' => <<<EOT
-    page
-    <!--#include virtual="/included.php" -->
-    EOT . "\n",
+page
+<!--#include virtual="/included.php" -->
+EOT
+     . "\n",
     'included.php' => <<<EOT
-    <?php
-    echo "included\n";
-    EOT,
+<?php
+echo "included\n";
+EOT
+    ,
 ];
 
 $tester = new Apache2Handler\Tester($cfg, $code);

@@ -23,20 +23,22 @@ EOT;
 
 $code = [
     'index.php' => <<<EOT
-    <?php
-    register_shutdown_function(function () {
-        echo "shutdown\n";
-    });
-    echo "before\n";
-    // The output is not buffered by the server so the script is included while it is written.
-    echo str_repeat('A', 9000) . '<!--#include virtual="/fatal.php" -->' . str_repeat('B', 9000) . "\n";
-    echo "after\n";
-    EOT,
+<?php
+register_shutdown_function(function () {
+    echo "shutdown\n";
+});
+echo "before\n";
+// The output is not buffered by the server so the script is included while it is written.
+echo str_repeat('A', 9000) . '<!--#include virtual="/fatal.php" -->' . str_repeat('B', 9000) . "\n";
+echo "after\n";
+EOT
+    ,
     'fatal.php' => <<<EOT
-    <?php
-    echo "fatal\n";
-    trigger_error('fatal', E_USER_ERROR);
-    EOT,
+<?php
+echo "fatal\n";
+trigger_error('fatal', E_USER_ERROR);
+EOT
+    ,
 ];
 
 $tester = new Apache2Handler\Tester($cfg, $code);

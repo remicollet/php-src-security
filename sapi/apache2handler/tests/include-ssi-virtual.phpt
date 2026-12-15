@@ -22,22 +22,25 @@ EOT;
 
 $code = [
     'page.shtml' => <<<EOT
-    page
-    <!--#include virtual="/included.php" -->
-    end
-    EOT . "\n",
+page
+<!--#include virtual="/included.php" -->
+end
+EOT
+     . "\n",
     'included.php' => <<<EOT
-    <?php
-    echo "before\n";
-    virtual('/static.txt');
-    echo "between\n";
-    virtual('/child.php');
-    echo "after\n";
-    EOT,
+<?php
+echo "before\n";
+virtual('/static.txt');
+echo "between\n";
+virtual('/child.php');
+echo "after\n";
+EOT
+    ,
     'child.php' => <<<EOT
-    <?php
-    echo "child\n";
-    EOT,
+<?php
+echo "child\n";
+EOT
+    ,
     'static.txt' => "static\n",
 ];
 
