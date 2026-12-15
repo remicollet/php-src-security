@@ -21,22 +21,24 @@ EOT;
 
 $code = [
     'index.php' => <<<EOT
-    <?php
-    if (isset(\$_SERVER['HTTP_IF_NONE_MATCH'])) {
-        http_response_code(304);
-        header('Cache-Control: no-store');
-        flush();
-        file_get_contents('php://input');
-        exit;
-    }
-    header('ETag: "test"');
-    header('Cache-Control: max-age=0');
-    echo "fresh\n";
-    EOT,
+<?php
+if (isset(\$_SERVER['HTTP_IF_NONE_MATCH'])) {
+    http_response_code(304);
+    header('Cache-Control: no-store');
+    flush();
+    file_get_contents('php://input');
+    exit;
+}
+header('ETag: "test"');
+header('Cache-Control: max-age=0');
+echo "fresh\n";
+EOT
+    ,
     'pipelined.php' => <<<EOT
-    <?php
-    echo "pipelined\n";
-    EOT,
+<?php
+echo "pipelined\n";
+EOT
+    ,
 ];
 
 $pipelined = "GET /pipelined.php HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n";

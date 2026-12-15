@@ -13,9 +13,10 @@ EOT;
 
 $code = [
     'error.php' => <<<EOT
-    <?php
-    echo "Error \$_SERVER[REDIRECT_STATUS] \$_SERVER[REDIRECT_URL]\n";
-    EOT,
+<?php
+echo "Error \$_SERVER[REDIRECT_STATUS] \$_SERVER[REDIRECT_URL]\n";
+EOT
+    ,
 ];
 
 $tester = new Apache2Handler\Tester($cfg, $code);

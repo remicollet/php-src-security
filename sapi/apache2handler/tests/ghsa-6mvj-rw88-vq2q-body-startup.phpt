@@ -13,13 +13,15 @@ EOT;
 
 $code = [
     'index.php' => <<<EOT
-    <?php
-    echo "Test\n";
-    EOT,
+<?php
+echo "Test\n";
+EOT
+    ,
     'error.php' => <<<EOT
-    <?php
-    echo "Error \$_SERVER[REDIRECT_STATUS]\n";
-    EOT,
+<?php
+echo "Error \$_SERVER[REDIRECT_STATUS]\n";
+EOT
+    ,
 ];
 
 $multipart = "--boundary\r\nContent-Disposition: form-data; name=\"name\"\r\n\r\nvalue";

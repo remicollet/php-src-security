@@ -16,14 +16,16 @@ EOT;
 
 $code = [
     'index.php' => <<<EOT
-    <?php
-    var_dump(file_get_contents('php://input'));
-    echo "after\n";
-    EOT,
+<?php
+var_dump(file_get_contents('php://input'));
+echo "after\n";
+EOT
+    ,
     'error.php' => <<<EOT
-    <?php
-    echo "Error \$_SERVER[REDIRECT_STATUS]\n";
-    EOT,
+<?php
+echo "Error \$_SERVER[REDIRECT_STATUS]\n";
+EOT
+    ,
 ];
 
 $tester = new Apache2Handler\Tester($cfg, $code);
