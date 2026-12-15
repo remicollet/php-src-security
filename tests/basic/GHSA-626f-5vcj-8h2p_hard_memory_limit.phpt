@@ -32,7 +32,8 @@ foreach (glob($dir . '/*') as $file) {
 ?>
 --EXPECTF--
 stderr: 3 files before the hard memory limit
-Hard memory limit of 16777216 bytes exhausted %S(tried to allocate %d bytes) in %s on line %d
+
+Fatal error: Allowed memory size of 8388608 bytes exhausted %S(tried to allocate %d bytes) in %s on line %d
 array(1) {
   [0]=>
   string(%d) "%s/moved"
