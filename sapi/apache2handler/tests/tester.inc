@@ -505,7 +505,7 @@ class Tester
             $envVars['ASAN_OPTIONS'] = ltrim(($envVars['ASAN_OPTIONS'] ?? '') . ':detect_leaks=0', ':');
         }
 
-        $this->masterProcess = proc_open($cmd, $desc, $pipes, null, $envVars);
+        $this->masterProcess = proc_open('exec ' . implode(' ', array_map('escapeshellarg', $cmd)), $desc, $pipes, null, $envVars);
         register_shutdown_function(
             function ($masterProcess) {
                 if (is_resource($masterProcess)) {
