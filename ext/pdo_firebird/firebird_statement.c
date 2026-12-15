@@ -322,14 +322,17 @@ static int firebird_fetch_blob(pdo_stmt_t *stmt, int colno, char **ptr, /* {{{ *
 			stat = isc_get_segment(H->isc_status, &blobh, &seg_len, chunk_size, &(*ptr)[cur_len]);
 		}
 
-		/* the server may send fewer bytes than the total length it announced */
-		*len = cur_len;
-		(*ptr)[*len++] = '\0';
-
 		if (H->isc_status[0] == 1 && (stat != 0 && stat != isc_segstr_eof && stat != isc_segment)) {
+			/* PDO does not check the result of get_col() */
+			*ptr = NULL;
+			*len = 0;
 			H->last_app_error = "Error reading from BLOB";
 			goto fetch_blob_end;
 		}
+
+		/* the server may send fewer bytes than the total length it announced */
+		*len = cur_len;
+		(*ptr)[cur_len] = '\0';
 	}
 	result = 1;
 
