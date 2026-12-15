@@ -13,7 +13,7 @@ header('X-Test: basic');
 echo "Test \$_GET[name] ", php_sapi_name(), "\n";
 EOT;
 
-$tester = new Apache2Handler\Tester(code: $code);
+$tester = new Apache2Handler\Tester('', $code);
 $tester->start();
 $tester->expectLogStartNotices();
 $tester->request('name=query')

@@ -34,9 +34,9 @@ $cases = [
     'chain of 10' => chain(10),
     'chain of 500' => chain(500),
     'chain of 600' => chain(600),
-    'reversed chain of 600' => chain(600, reverse: true),
-    'reversed chain of 1000' => chain(1000, reverse: true),
-    'chain of 63 with 30 nested sequences' => chain(63, sequences: 30),
+    'reversed chain of 600' => chain(600, 1, true),
+    'reversed chain of 1000' => chain(1000, 1, true),
+    'chain of 63 with 30 nested sequences' => chain(63, 30),
     '5000 sibling groups' => siblings(5000),
 ];
 
@@ -64,7 +64,7 @@ foreach ($cases as $name => $groups) {
         $client = new SoapClient($file);
         var_dump($client->__getTypes());
     } catch (Throwable $e) {
-        echo $e::class, ": ", $e->getMessage(), "\n";
+        echo get_class($e), ": ", $e->getMessage(), "\n";
     }
 }
 ?>

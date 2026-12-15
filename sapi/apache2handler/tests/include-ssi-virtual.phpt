@@ -44,7 +44,7 @@ $code = [
 $tester = new Apache2Handler\Tester($cfg, $code);
 $tester->start();
 $tester->expectLogStartNotices();
-$tester->request(uri: '/page.shtml')->expectBody([
+$tester->request('', [], '/page.shtml')->expectBody([
     'page',
     'before',
     'static',

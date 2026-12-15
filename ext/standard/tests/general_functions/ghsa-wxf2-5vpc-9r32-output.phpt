@@ -39,14 +39,14 @@ foreach ($cmdMetacharacters as $meta) {
 /* Some libc implementations accept the shell's quote delimiter as a trail byte. */
 $delimiter = PHP_OS_FAMILY === 'Windows' ? '"' : "'";
 $input = "\x81" . $delimiter;
-echo 'arg delimiter: ', str_contains(escapeshellarg($input), $input) ? 'RAW' : 'safe', "\n";
+echo 'arg delimiter: ', (strpos(escapeshellarg($input), $input) !== false) ? 'RAW' : 'safe', "\n";
 foreach (['%', '!', '\\'] as $meta) {
     if (PHP_OS_FAMILY !== 'Windows') {
         echo 'arg ', bin2hex($meta), ": not shell syntax\n";
         continue;
     }
     $input = "\x81" . $meta;
-    echo 'arg ', bin2hex($meta), ': ', str_contains(escapeshellarg($input), $input) ? 'RAW' : 'safe', "\n";
+    echo 'arg ', bin2hex($meta), ': ', (strpos(escapeshellarg($input), $input) !== false) ? 'RAW' : 'safe', "\n";
 }
 echo 'paired command delimiter: ', bin2hex(escapeshellcmd($delimiter . "\x81" . $delimiter)), "\n";
 
