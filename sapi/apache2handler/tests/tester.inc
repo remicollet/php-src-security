@@ -56,7 +56,7 @@ class Tester
     /**
      * @var array
      */
-    static private array $supportedFiles = [
+    static private $supportedFiles = [
         self::FILE_EXT_CONF,
         self::FILE_EXT_INI,
         self::FILE_EXT_LOG_ERR,
@@ -66,14 +66,14 @@ class Tester
     /**
      * @var bool
      */
-    private bool $debug;
+    private $debug;
 
     /**
      * Configuration template
      *
      * @var string
      */
-    private string $configTemplate;
+    private $configTemplate;
 
     /**
      * The PHP code to execute or files to create in document root
@@ -85,7 +85,7 @@ class Tester
     /**
      * @var string
      */
-    private string $fileName;
+    private $fileName;
 
     /**
      * @var resource
@@ -95,26 +95,26 @@ class Tester
     /**
      * @var int|null
      */
-    private ?int $port = null;
+    private $port = null;
 
     /**
      * @var string|null
      */
-    private ?string $error = null;
+    private $error = null;
 
     /**
      * Position of the first error log line that has not been read yet
      *
      * @var int
      */
-    private int $logPosition = 0;
+    private $logPosition = 0;
 
     /**
      * Error log lines that have been read but not checked yet
      *
      * @var string[]
      */
-    private array $logLines = [];
+    private $logLines = [];
 
     /**
      * Clean all the created files up
@@ -545,14 +545,14 @@ class Tester
             return $this->createResponse(null, true);
         }
 
-        $method ??= is_null($body) ? 'GET' : 'POST';
-        $uri    ??= '/' . self::DEFAULT_SCRIPT;
+        $method = $method ?? (is_null($body) ? 'GET' : 'POST');
+        $uri    = $uri ?? '/' . self::DEFAULT_SCRIPT;
         if ($query !== '') {
             $uri .= '?' . $query;
         }
         $headers = array_merge(['Host' => 'localhost', 'Connection' => 'close'], $headers);
         if ( ! is_null($body) && ! isset($headers['Transfer-Encoding'])) {
-            $headers['Content-Length'] ??= strlen($body);
+            $headers['Content-Length'] = $headers['Content-Length'] ?? strlen($body);
         }
 
         $data = "$method $uri HTTP/1.1\r\n";

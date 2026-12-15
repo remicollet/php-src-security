@@ -20,6 +20,6 @@ function ghsa_wxf2_run(callable $exec): void
         $escaped = escapeshellcmd($input);
         echo bin2hex($input), " -> ", bin2hex($escaped), "\n";
         $out = (string) $exec("printf '[%s]' " . $escaped);
-        echo "  args: ", preg_replace_callback('/\[([^]]*)\]/', fn($m) => '[' . bin2hex($m[1]) . ']', $out), "\n";
+        echo "  args: ", preg_replace_callback('/\[([^]]*)\]/', function ($m) { return '[' . bin2hex($m[1]) . ']'; }, $out), "\n";
     }
 }

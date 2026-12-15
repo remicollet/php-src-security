@@ -10,44 +10,44 @@ class Response
      * Tester instance
      * @var Tester
      */
-    private Tester $tester;
+    private $tester;
 
     /**
      * @var string|null
      */
-    private ?string $rawData;
+    private $rawData;
 
     /**
      * Data received after this response
      *
      * @var string
      */
-    private string $remainingData = '';
+    private $remainingData = '';
 
     /**
      * @var int|null
      */
-    private ?int $status = null;
+    private $status = null;
 
     /**
      * @var array
      */
-    private array $headers = [];
+    private $headers = [];
 
     /**
      * @var string
      */
-    private string $body = '';
+    private $body = '';
 
     /**
      * @var bool
      */
-    private bool $valid = false;
+    private $valid = false;
 
     /**
      * @var bool
      */
-    private bool $expectInvalid;
+    private $expectInvalid;
 
     /**
      * @param Tester      $tester
