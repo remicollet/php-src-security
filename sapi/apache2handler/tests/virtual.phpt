@@ -12,9 +12,10 @@ $code = [
 <?php
 echo "before\n";
 var_dump(virtual('/included.php'));
-var_dump(virtual('/exit.php'));
 var_dump(virtual('/static.txt'));
 echo "after\n";
+var_dump(virtual('/exit.php'));
+echo "not reached\n";
 EOT
     ,
     'included.php' => <<<EOT
@@ -38,11 +39,10 @@ $tester->request()->expectBody([
     'before',
     'included',
     'bool(true)',
-    'exit',
-    'bool(true)',
     'static',
     'bool(true)',
     'after',
+    'exit',
 ]);
 $tester->terminate();
 $tester->expectLogTerminatingNotices();
