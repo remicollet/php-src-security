@@ -71,7 +71,7 @@ function oom_rfc1867_request(callable $writeBody, string $memoryLimit = '8M', ar
     ];
 
     $pipes = [];
-    $handle = proc_open($cmd, $spec, $pipes, getcwd(), $env);
+    $handle = proc_open('exec ' . implode(' ', array_map('escapeshellarg', $cmd)), $spec, $pipes, getcwd(), $env);
     $out = stream_get_contents($pipes[1]);
     $err = stream_get_contents($pipes[2]);
     fclose($pipes[1]);

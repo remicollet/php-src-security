@@ -12,7 +12,7 @@ if (escapeshellcmd("\x81\x7f") !== "\x81\x7f") die('skip libc validates GBK trai
 <?php
 function run(string $locale, string $cmd): void
 {
-    $proc = proc_open(['/bin/bash', '-c', $cmd], [1 => ['pipe', 'w']], $pipes, null, ['LC_ALL' => $locale]);
+    $proc = proc_open('exec /bin/bash -c "$GHSA_CMD"', [1 => ['pipe', 'w']], $pipes, null, ['LC_ALL' => $locale, 'GHSA_CMD' => $cmd]);
     echo bin2hex(stream_get_contents($pipes[1])), "\n";
     fclose($pipes[1]);
     proc_close($proc);
