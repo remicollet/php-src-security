@@ -335,7 +335,7 @@ static size_t php_escape_shell_cmd_sync(char *out, size_t y, char quote)
 typedef struct {
 	UINT cp;
 	UINT max_len;
-	bool validate;
+	zend_bool validate;
 } php_escape_shell_win32_decoder;
 
 static void php_escape_shell_win32_decoder_init(php_escape_shell_win32_decoder *dec, const char *str, size_t len)
