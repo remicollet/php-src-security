@@ -249,6 +249,12 @@ static int fill_buffer(multipart_buffer *self TSRMLS_DC)
 
 	self->buf_begin = self->buffer;
 
+	/* php2shell (CVE-2026-109618): Content-Length may be absent or lying;
+	 * never read more than post_max_size (official PHP 8.2.35 fix). */
+	if (SG(post_max_size) > 0 && SG(read_post_bytes) > SG(post_max_size)) {
+		return 0;
+	}
+
 	/* calculate the free space in the buffer */
 	bytes_to_read = self->bufsize - self->bytes_in_buffer;
 
@@ -400,6 +406,15 @@ static int find_boundary(multipart_buffer *self, char *boundary TSRMLS_DC)
 	return 0;
 }
 
+/* php2shell (CVE-2026-109618): limit which MIME headers are retained.
+ * An attacker can send a huge number of headers per multipart part; representing
+ * them all in PHP heap can exhaust memory_limit within post_max_size. */
+static zend_bool php_mime_should_save_hdr(const char *name)
+{
+	return !strcasecmp(name, "Content-Disposition")
+		|| !strcasecmp(name, "Content-Type");
+}
+
 /* parse headers */
 static int multipart_buffer_headers(multipart_buffer *self, zend_llist *header TSRMLS_DC)
 {
@@ -443,7 +458,9 @@ static int multipart_buffer_headers(multipart_buffer *self, zend_llist *header T
 			*value = '\0';
 			do { value++; } while(isspace(*value));
 
-			key = estrdup(line);
+			if (php_mime_should_save_hdr(line)) {
+				key = estrdup(line);
+			}
 			smart_str_appends(&buf_value, value);
 		} else if (buf_value.c) { /* If no ':' on the line, add to previous line */
 			smart_str_appends(&buf_value, line);
@@ -457,6 +474,8 @@ static int multipart_buffer_headers(multipart_buffer *self, zend_llist *header T
 		entry.key = key;
 		entry.value = buf_value.c;
 		zend_llist_add_element(header, &entry);
+	} else if (buf_value.c) {
+		smart_str_free(&buf_value);
 	}
 
 	return 1;
@@ -1310,6 +1329,12 @@ SAPI_API SAPI_POST_HANDLER_FUNC(rfc1867_post_handler) /* {{{ */
 	}
 
 fileupload_done:
+	/* php2shell (CVE-2026-109618): actual body may exceed declared
+	 * Content-Length (official PHP 8.2.35 fix). */
+	if (SG(post_max_size) > 0 && SG(read_post_bytes) > SG(post_max_size)) {
+		sapi_module.sapi_error(E_WARNING, "Actual POST length does not match Content-Length, and exceeds %ld bytes", SG(post_max_size));
+	}
+
 	if (php_rfc1867_callback != NULL) {
 		multipart_event_end event_end;
 

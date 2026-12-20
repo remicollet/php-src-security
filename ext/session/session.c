@@ -95,6 +95,7 @@ static inline void php_rinit_session_globals(TSRMLS_D) /* {{{ */
 	PS(session_status) = php_session_none;
 	PS(mod_data) = NULL;
 	PS(mod_user_is_open) = 0;
+	PS(in_rfc1867_update) = 0; /* php2shell: never leak the upload-progress window across requests */
 	/* Do NOT init PS(mod_user_names) here! */
 	PS(http_session_vars) = NULL;
 }
@@ -117,6 +118,7 @@ static inline void php_rshutdown_session_globals(TSRMLS_D) /* {{{ */
 		efree(PS(id));
 		PS(id) = NULL;
 	}
+
 }
 /* }}} */
 
@@ -223,6 +225,7 @@ static int php_session_decode(const char *val, int vallen TSRMLS_DC) /* {{{ */
 		return FAILURE;
 	}
 	if (PS(serializer)->decode(val, vallen TSRMLS_CC) == FAILURE) {
+		PS(rfc1867_decode_refused) = 1; /* php2shell: must survive the destroy->rinit cycle below */
 		php_session_destroy(TSRMLS_C);
 		php_error_docref(NULL TSRMLS_CC, E_WARNING, "Failed to decode session object. Session has been destroyed");
 		return FAILURE;
@@ -839,12 +842,28 @@ PHP_INI_END()
 /* ***************
    * Serializers *
    *************** */
+
+/* php2shell (CVE-2026-109619): the upload-progress handler decodes the
+ * session before RINIT, when no user code may run. Objects are then kept
+ * as __PHP_Incomplete_Class: no autoload, no unserialize_callback_func,
+ * no __wakeup() (backported from the official PHP 8.2.35+ fix). */
+static void php_session_unserialize_init(php_unserialize_data_t *var_hash TSRMLS_DC)
+{
+	PHP_VAR_UNSERIALIZE_INIT(*var_hash);
+	if (PS(in_rfc1867_update)) {
+		php_var_unserialize_set_incomplete_classes_only(*var_hash, 1 TSRMLS_CC);
+	}
+}
+
 PS_SERIALIZER_ENCODE_FUNC(php_serialize) /* {{{ */
 {
 	smart_str buf = {0};
 	php_serialize_data_t var_hash;
 
 	PHP_VAR_SERIALIZE_INIT(var_hash);
+	/* php2shell (CVE-2026-109619): in the upload-progress window write the
+	 * incomplete-class C: payloads back unchanged. */
+	php_var_serialize_set_incomplete_classes_only(PS(in_rfc1867_update) TSRMLS_CC);
 	php_var_serialize(&buf, &PS(http_session_vars), &var_hash TSRMLS_CC);
 	PHP_VAR_SERIALIZE_DESTROY(var_hash);
 	if (newlen) {
@@ -862,7 +881,7 @@ PS_SERIALIZER_DECODE_FUNC(php_serialize) /* {{{ */
 	zval *session_vars;
 	php_unserialize_data_t var_hash;
 
-	PHP_VAR_UNSERIALIZE_INIT(var_hash);
+	php_session_unserialize_init(&var_hash TSRMLS_CC);
 	ALLOC_INIT_ZVAL(session_vars);
 	if (php_var_unserialize(&session_vars, &val, endptr, &var_hash TSRMLS_CC)) {
 		var_push_dtor(&var_hash, &session_vars);
@@ -892,6 +911,9 @@ PS_SERIALIZER_ENCODE_FUNC(php_binary) /* {{{ */
 	PS_ENCODE_VARS;
 
 	PHP_VAR_SERIALIZE_INIT(var_hash);
+	/* php2shell (CVE-2026-109619): in the upload-progress window write the
+	 * incomplete-class C: payloads back unchanged. */
+	php_var_serialize_set_incomplete_classes_only(PS(in_rfc1867_update) TSRMLS_CC);
 
 	PS_ENCODE_LOOP(
 			if (key_length > PS_BIN_MAX) continue;
@@ -926,7 +948,7 @@ PS_SERIALIZER_DECODE_FUNC(php_binary) /* {{{ */
 	php_unserialize_data_t var_hash;
 	int skip = 0;
 
-	PHP_VAR_UNSERIALIZE_INIT(var_hash);
+	php_session_unserialize_init(&var_hash TSRMLS_CC);
 
 	for (p = val; p < endptr; ) {
 		zval **tmp;
@@ -984,6 +1006,9 @@ PS_SERIALIZER_ENCODE_FUNC(php) /* {{{ */
 	PS_ENCODE_VARS;
 
 	PHP_VAR_SERIALIZE_INIT(var_hash);
+	/* php2shell (CVE-2026-109619): in the upload-progress window write the
+	 * incomplete-class C: payloads back unchanged. */
+	php_var_serialize_set_incomplete_classes_only(PS(in_rfc1867_update) TSRMLS_CC);
 
 	PS_ENCODE_LOOP(
 			smart_str_appendl(&buf, key, key_length);
@@ -1023,7 +1048,7 @@ PS_SERIALIZER_DECODE_FUNC(php) /* {{{ */
 	php_unserialize_data_t var_hash;
 	int skip = 0;
 
-	PHP_VAR_UNSERIALIZE_INIT(var_hash);
+	php_session_unserialize_init(&var_hash TSRMLS_CC);
 
 	p = val;
 
@@ -2416,6 +2441,12 @@ static PHP_RSHUTDOWN_FUNCTION(session) /* {{{ */
 	} zend_end_try();
 	php_rshutdown_session_globals(TSRMLS_C);
 
+	/* php2shell: reset serializer at end of request only — never from
+	 * php_session_destroy() or the rfc1867 cleanup (CVE-2026-109619 /
+	 * ikow finding: the reset must not break a later session_start(),
+	 * a continued upload, or the rfc1867 handler in the same request). */
+	PS(serializer) = NULL;
+
 	/* this should NOT be done in php_rshutdown_session_globals() */
 	for (i = 0; i < 7; i++) {
 		if (PS(mod_user_names).names[i] != NULL) {
@@ -2438,6 +2469,8 @@ static PHP_GINIT_FUNCTION(ps) /* {{{ */
 	ps_globals->mod = NULL;
 	ps_globals->serializer = NULL;
 	ps_globals->mod_data = NULL;
+	ps_globals->in_rfc1867_update = 0;
+	ps_globals->rfc1867_decode_refused = 0;
 	ps_globals->session_status = php_session_none;
 	ps_globals->default_mod = NULL;
 	ps_globals->mod_user_implemented = 0;
@@ -2621,10 +2654,38 @@ static zend_bool php_check_cancel_upload(php_session_rfc1867_progress *progress 
 	return Z_TYPE_PP(cancel_upload) == IS_BOOL && Z_LVAL_PP(cancel_upload);
 } /* }}} */
 
+static void php_session_rfc1867_sync_counters(php_session_rfc1867_progress *progress TSRMLS_DC) /* {{{ */
+{
+	zval **entry, **files, **file;
+	HashTable *ht;
+
+	if (!progress->data || Z_TYPE_P(progress->data) != IS_ARRAY) {
+		return;
+	}
+	ht = Z_ARRVAL_P(progress->data);
+
+	/* php2shell: never retain HashTable bucket pointers — publishing progress
+	 * data may separate/replace the exported array (eness root-cause fix).
+	 * Resolve each counter afresh from the live array. */
+	if (zend_hash_find(ht, "bytes_processed", sizeof("bytes_processed"), (void **)&entry) == SUCCESS) {
+		ZVAL_LONG(*entry, progress->post_bytes_processed);
+	}
+	if (zend_hash_find(ht, "files", sizeof("files"), (void **)&files) == SUCCESS
+			&& Z_TYPE_PP(files) == IS_ARRAY
+			&& zend_hash_num_elements(Z_ARRVAL_PP(files)) > 0) {
+		ulong idx = zend_hash_num_elements(Z_ARRVAL_PP(files)) - 1;
+		if (zend_hash_index_find(Z_ARRVAL_PP(files), idx, (void **)&file) == SUCCESS
+				&& Z_TYPE_PP(file) == IS_ARRAY
+				&& zend_hash_find(Z_ARRVAL_PP(file), "bytes_processed", sizeof("bytes_processed"), (void **)&entry) == SUCCESS) {
+			ZVAL_LONG(*entry, progress->current_file_bytes_processed);
+		}
+	}
+} /* }}} */
+
 static void php_session_rfc1867_update(php_session_rfc1867_progress *progress, int force_update TSRMLS_DC) /* {{{ */
 {
 	if (!force_update) {
-		if (Z_LVAL_P(progress->post_bytes_processed) < progress->next_update) {
+		if (progress->post_bytes_processed < progress->next_update) {
 			return;
 		}
 #ifdef HAVE_GETTIMEOFDAY
@@ -2639,26 +2700,46 @@ static void php_session_rfc1867_update(php_session_rfc1867_progress *progress, i
 			progress->next_update_time = dtv + PS(rfc1867_min_freq);
 		}
 #endif
-		progress->next_update = Z_LVAL_P(progress->post_bytes_processed) + progress->update_step;
+		progress->next_update = progress->post_bytes_processed + progress->update_step;
 	}
 
+	php_session_rfc1867_sync_counters(progress TSRMLS_CC);
+	PS(in_rfc1867_update) = 1;
+	PS(rfc1867_decode_refused) = 0;
 	php_session_initialize(TSRMLS_C);
+	if (PS(rfc1867_decode_refused)) {
+		/* php2shell: a refused decode stops the handler — the destroyed session
+		 * record must stay gone (official PHP 8.2.35 fix). Plain storage
+		 * failures keep the stock behavior below. */
+		PS(in_rfc1867_update) = 0;
+		return;
+	}
 	PS(session_status) = php_session_active;
 	IF_SESSION_VARS() {
 		progress->cancel_upload |= php_check_cancel_upload(progress TSRMLS_CC);
 		ZEND_SET_SYMBOL_WITH_LENGTH(Z_ARRVAL_P(PS(http_session_vars)), progress->key.c, progress->key.len+1, progress->data, 2, 0);
 	}
 	php_session_flush(TSRMLS_C);
+	PS(in_rfc1867_update) = 0;
 } /* }}} */
 
 static void php_session_rfc1867_cleanup(php_session_rfc1867_progress *progress TSRMLS_DC) /* {{{ */
 {
+	PS(in_rfc1867_update) = 1;
+	PS(rfc1867_decode_refused) = 0;
 	php_session_initialize(TSRMLS_C);
+	if (PS(rfc1867_decode_refused)) {
+		/* php2shell: a refused decode stops the handler — the destroyed session
+		 * record must stay gone (official PHP 8.2.35 fix). */
+		PS(in_rfc1867_update) = 0;
+		return;
+	}
 	PS(session_status) = php_session_active;
 	IF_SESSION_VARS() {
 		zend_hash_del(Z_ARRVAL_P(PS(http_session_vars)), progress->key.c, progress->key.len+1);
 	}
 	php_session_flush(TSRMLS_C);
+	PS(in_rfc1867_update) = 0;
 } /* }}} */
 
 static int php_session_rfc1867_callback(unsigned int event, void *event_data, void **extra TSRMLS_DC) /* {{{ */
@@ -2669,7 +2750,7 @@ static int php_session_rfc1867_callback(unsigned int event, void *event_data, vo
 	if (php_session_rfc1867_orig_callback) {
 		retval = php_session_rfc1867_orig_callback(event, event_data, extra TSRMLS_CC);
 	}
-	if (!PS(rfc1867_enabled)) {
+	if (!PS(rfc1867_enabled)) { /* php2shell: force-disable session upload progress (CVE-2026-109618/109619) */
 		return retval;
 	}
 
@@ -2702,7 +2783,7 @@ static int php_session_rfc1867_callback(unsigned int event, void *event_data, vo
 			if (data->name && data->value && value_len) {
 				size_t name_len = strlen(data->name);
 
-				if (name_len == progress->sname_len && memcmp(data->name, PS(session_name), name_len) == 0) {
+				if (!PS(use_only_cookies) && name_len == progress->sname_len && memcmp(data->name, PS(session_name), name_len) == 0) {
 					zval_dtor(&progress->sid);
 					ZVAL_STRINGL(&progress->sid, (*data->value), value_len, 1);
 
@@ -2741,15 +2822,14 @@ static int php_session_rfc1867_callback(unsigned int event, void *event_data, vo
 				ALLOC_INIT_ZVAL(progress->data);
 				array_init(progress->data);
 
-				ALLOC_INIT_ZVAL(progress->post_bytes_processed);
-				ZVAL_LONG(progress->post_bytes_processed, data->post_bytes_processed);
+				progress->post_bytes_processed = data->post_bytes_processed;
 
 				ALLOC_INIT_ZVAL(progress->files);
 				array_init(progress->files);
 
 				add_assoc_long_ex(progress->data, "start_time",      sizeof("start_time"),      (long)sapi_get_request_time(TSRMLS_C));
 				add_assoc_long_ex(progress->data, "content_length",  sizeof("content_length"),  progress->content_length);
-				add_assoc_zval_ex(progress->data, "bytes_processed", sizeof("bytes_processed"), progress->post_bytes_processed);
+				add_assoc_long_ex(progress->data, "bytes_processed", sizeof("bytes_processed"), progress->post_bytes_processed);
 				add_assoc_bool_ex(progress->data, "done",            sizeof("done"),            0);
 				add_assoc_zval_ex(progress->data, "files",           sizeof("files"),           progress->files);
 
@@ -2762,22 +2842,37 @@ static int php_session_rfc1867_callback(unsigned int event, void *event_data, vo
 			ALLOC_INIT_ZVAL(progress->current_file);
 			array_init(progress->current_file);
 
-			ALLOC_INIT_ZVAL(progress->current_file_bytes_processed);
-			ZVAL_LONG(progress->current_file_bytes_processed, 0);
+			progress->current_file_bytes_processed = 0;
 
 			/* Each uploaded file has its own array. Trying to make it close to $_FILES entries. */
 			add_assoc_string_ex(progress->current_file, "field_name",    sizeof("field_name"),      data->name, 1);
-			add_assoc_string_ex(progress->current_file, "name",          sizeof("name"),            *data->filename, 1);
+			/* php2shell: sanitize filename before storing in session (blocks
+			 * session-file injection via LFI / handler-mismatch, ikow Chain A/C). */
+			{
+				char *safe_name = estrndup(*data->filename, strlen(*data->filename));
+				size_t fi, fj = 0;
+				size_t nlen = strlen(*data->filename);
+				for (fi = 0; fi < nlen && fj < 255; fi++) {
+					unsigned char c = (unsigned char)safe_name[fi];
+					if (c == '\0' || c == '|' || c == '\r' || c == '\n') {
+						continue;
+					}
+					safe_name[fj++] = (char)c;
+				}
+				safe_name[fj] = '\0';
+				add_assoc_string_ex(progress->current_file, "name", sizeof("name"), safe_name, 1);
+				efree(safe_name);
+			}
 			add_assoc_null_ex(progress->current_file, "tmp_name",        sizeof("tmp_name"));
 			add_assoc_long_ex(progress->current_file, "error",           sizeof("error"),           0);
 
 			add_assoc_bool_ex(progress->current_file, "done",            sizeof("done"),            0);
 			add_assoc_long_ex(progress->current_file, "start_time",      sizeof("start_time"),      (long)time(NULL));
-			add_assoc_zval_ex(progress->current_file, "bytes_processed", sizeof("bytes_processed"), progress->current_file_bytes_processed);
+			add_assoc_long_ex(progress->current_file, "bytes_processed", sizeof("bytes_processed"), progress->current_file_bytes_processed);
 
 			add_next_index_zval(progress->files, progress->current_file);
 
-			Z_LVAL_P(progress->post_bytes_processed) = data->post_bytes_processed;
+			progress->post_bytes_processed = data->post_bytes_processed;
 
 			php_session_rfc1867_update(progress, 0 TSRMLS_CC);
 		}
@@ -2789,8 +2884,14 @@ static int php_session_rfc1867_callback(unsigned int event, void *event_data, vo
 				break;
 			}
 
-			Z_LVAL_P(progress->current_file_bytes_processed) = data->offset + data->length;
-			Z_LVAL_P(progress->post_bytes_processed) = data->post_bytes_processed;
+			progress->current_file_bytes_processed = data->offset + data->length;
+			progress->post_bytes_processed = data->post_bytes_processed;
+
+			/* php2shell: sync_counters() below only refreshes the last file, so
+			 * write both counters into the arrays at event time (stock did this
+			 * via shared zvals). */
+			add_assoc_long_ex(progress->current_file, "bytes_processed", sizeof("bytes_processed"), progress->current_file_bytes_processed);
+			add_assoc_long_ex(progress->data, "bytes_processed", sizeof("bytes_processed"), progress->post_bytes_processed);
 
 			php_session_rfc1867_update(progress, 0 TSRMLS_CC);
 		}
@@ -2808,7 +2909,8 @@ static int php_session_rfc1867_callback(unsigned int event, void *event_data, vo
 			add_assoc_long_ex(progress->current_file, "error", sizeof("error"), data->cancel_upload);
 			add_assoc_bool_ex(progress->current_file, "done",  sizeof("done"),  1);
 
-			Z_LVAL_P(progress->post_bytes_processed) = data->post_bytes_processed;
+			progress->post_bytes_processed = data->post_bytes_processed;
+			add_assoc_long_ex(progress->data, "bytes_processed", sizeof("bytes_processed"), progress->post_bytes_processed);
 
 			php_session_rfc1867_update(progress, 0 TSRMLS_CC);
 		}
@@ -2822,7 +2924,7 @@ static int php_session_rfc1867_callback(unsigned int event, void *event_data, vo
 				} else {
 					if (progress->data) {
 						add_assoc_bool_ex(progress->data, "done", sizeof("done"), 1);
-						Z_LVAL_P(progress->post_bytes_processed) = data->post_bytes_processed;
+						progress->post_bytes_processed = data->post_bytes_processed;
 						php_session_rfc1867_update(progress, 1 TSRMLS_CC);
 					}
 				}
@@ -2837,6 +2939,11 @@ static int php_session_rfc1867_callback(unsigned int event, void *event_data, vo
 			efree(progress);
 			progress = NULL;
 			PS(rfc1867_progress) = NULL;
+
+			/* php2shell (official PHP 8.2.35 fix): $_SESSION was populated in
+			 * incomplete_classes_only mode — drop it so user code sees a fresh
+			 * session at startup */
+			zend_delete_global_variable("_SESSION", sizeof("_SESSION")-1 TSRMLS_CC);
 		}
 		break;
 	}
