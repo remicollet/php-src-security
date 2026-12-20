@@ -45,12 +45,16 @@ struct php_unserialize_data {
 	void *last;
 	void *first_dtor;
 	void *last_dtor;
+	zend_bool incomplete_classes_only; /* php2shell: no user code during session upload progress (CVE-2026-109619) */
 };
 
 typedef struct php_unserialize_data* php_unserialize_data_t;
 
 PHPAPI void php_var_serialize(smart_str *buf, zval **struc, php_serialize_data_t *var_hash TSRMLS_DC);
 PHPAPI int php_var_unserialize(zval **rval, const unsigned char **p, const unsigned char *max, php_unserialize_data_t *var_hash TSRMLS_DC);
+PHPAPI void php_var_unserialize_set_incomplete_classes_only(php_unserialize_data_t d, zend_bool mode TSRMLS_DC);
+/* php2shell: official PHP 8.2.35 chain-C fix (CVE-2026-109619) */
+PHPAPI void php_var_serialize_set_incomplete_classes_only(zend_bool incomplete_classes_only TSRMLS_DC);
 
 #define PHP_VAR_SERIALIZE_INIT(var_hash_ptr) \
 do  { \

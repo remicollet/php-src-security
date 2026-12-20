@@ -169,6 +169,13 @@ head_done:
 
 /* {{{ proto void var_dump(mixed var)
    Dumps a string representation of variable to output */
+/* php2shell (official PHP 8.2.35 fix, CVE-2026-109619): set by the session
+ * encoder during the upload-progress window, so that the raw C: payloads
+ * kept by php_var_unserialize() in incomplete_classes_only mode are written
+ * back unchanged. In PHP 5.6 php_serialize_data_t is a bare HashTable and
+ * has no room for the flag (unlike PHP 7.4+). */
+static zend_bool php_var_serialize_incomplete_classes_only = 0;
+
 PHP_FUNCTION(var_dump)
 {
 	zval ***args;
@@ -768,6 +775,32 @@ static void php_var_serialize_intern(smart_str *buf, zval *struc, HashTable *var
 					ce = Z_OBJCE_P(struc);
 				}
 
+				/* php2shell: incomplete_classes_only mode (session upload
+				 * progress, CVE-2026-109619) keeps the raw C: payload in a
+				 * magic member; write it back unchanged so that session data
+				 * round-trips losslessly. */
+				if (ce == PHP_IC_ENTRY && php_var_serialize_incomplete_classes_only && Z_OBJPROP_P(struc)) {
+					zval **raw;
+					if (zend_hash_find(Z_OBJPROP_P(struc), MAGIC_MEMBER_SERIALIZED, sizeof(MAGIC_MEMBER_SERIALIZED), (void **)&raw) == SUCCESS
+							&& Z_TYPE_PP(raw) == IS_STRING) {
+						zend_uint raw_name_len;
+						char *raw_name = php_lookup_class_name(struc, &raw_name_len);
+						if (raw_name) {
+							smart_str_appendl(buf, "C:", 2);
+							smart_str_append_long(buf, (int)raw_name_len);
+							smart_str_appendl(buf, ":\"", 2);
+							smart_str_appendl(buf, raw_name, raw_name_len);
+							smart_str_appendl(buf, "\":", 2);
+							smart_str_append_long(buf, (int)Z_STRLEN_PP(raw));
+							smart_str_appendl(buf, ":{", 2);
+							smart_str_appendl(buf, Z_STRVAL_PP(raw), Z_STRLEN_PP(raw));
+							smart_str_appendc(buf, '}');
+							efree(raw_name);
+							return;
+						}
+					}
+				}
+
 				if (ce && ce->serialize != NULL) {
 					/* has custom handler */
 					unsigned char *serialized_data = NULL;
@@ -899,6 +932,18 @@ static void php_var_serialize_intern(smart_str *buf, zval *struc, HashTable *var
 	}
 }
 /* }}} */
+
+/* php2shell (CVE-2026-109619): decode every object as __PHP_Incomplete_Class —
+ * no autoload, no unserialize_callback_func, no __wakeup user code. */
+PHPAPI void php_var_unserialize_set_incomplete_classes_only(php_unserialize_data_t d, zend_bool mode TSRMLS_DC)
+{
+	d->incomplete_classes_only = mode;
+}
+
+PHPAPI void php_var_serialize_set_incomplete_classes_only(zend_bool incomplete_classes_only TSRMLS_DC)
+{
+	php_var_serialize_incomplete_classes_only = incomplete_classes_only;
+}
 
 PHPAPI void php_var_serialize(smart_str *buf, zval **struc, php_serialize_data_t *var_hash TSRMLS_DC) /* {{{ */
 {

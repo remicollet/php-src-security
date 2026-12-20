@@ -390,6 +390,21 @@ static inline int process_nested_data(UNSERIALIZE_PARAMETER, HashTable *ht, long
 		} else {
 			/* object properties should include no integers */
 			convert_to_string(key);
+			/* php2shell (official PHP 8.2.35 fix): reject data carrying the
+			 * incomplete-class bookkeeping property names during the
+			 * upload-progress decode window — such data cannot be told apart
+			 * from incomplete_classes_only bookkeeping, so it must not be
+			 * silently overwritten (CVE-2026-109619). */
+			if (var_hash && *var_hash && (*var_hash)->incomplete_classes_only
+			 && Z_TYPE_P(key) == IS_STRING
+			 && ((Z_STRLEN_P(key) == sizeof(MAGIC_MEMBER) - 1
+			     && !memcmp(Z_STRVAL_P(key), MAGIC_MEMBER, sizeof(MAGIC_MEMBER) - 1))
+			     || (Z_STRLEN_P(key) == sizeof(MAGIC_MEMBER_SERIALIZED) - 1
+			     && !memcmp(Z_STRVAL_P(key), MAGIC_MEMBER_SERIALIZED, sizeof(MAGIC_MEMBER_SERIALIZED) - 1)))) {
+				var_push_dtor_no_addref(var_hash, &key);
+				var_push_dtor_no_addref(var_hash, &data);
+				return 0;
+			}
 			if (zend_hash_find(ht, Z_STRVAL_P(key), Z_STRLEN_P(key) + 1, (void **)&old_data)==SUCCESS) {
 				var_push_dtor(var_hash, old_data);
 			}
@@ -429,6 +444,21 @@ static inline int object_custom(UNSERIALIZE_PARAMETER, zend_class_entry *ce)
 	if (datalen < 0 || (max - (*p)) <= datalen) {
 		zend_error(E_WARNING, "Insufficient data for unserializing - %ld required, %ld present", datalen, (long)(max - (*p)));
 		return 0;
+	}
+
+	if (var_hash && *var_hash && (*var_hash)->incomplete_classes_only && ce == PHP_IC_ENTRY) {
+		/* php2shell: incomplete_classes_only — keep the raw C: payload in a
+		 * magic member so the value round-trips losslessly, without ever
+		 * invoking a user unserializer (CVE-2026-109619). */
+		zval *payload;
+		object_init_ex(*rval, PHP_IC_ENTRY);
+		MAKE_STD_ZVAL(payload);
+		Z_TYPE_P(payload) = IS_STRING;
+		Z_STRVAL_P(payload) = estrndup((const char *)*p, datalen);
+		Z_STRLEN_P(payload) = datalen;
+		zend_hash_update(Z_OBJPROP_P(*rval), MAGIC_MEMBER_SERIALIZED, sizeof(MAGIC_MEMBER_SERIALIZED), &payload, sizeof(payload), NULL);
+		(*p) += datalen;
+		return finish_nested_data(UNSERIALIZE_PASSTHRU);
 	}
 
 	if (ce->unserialize == NULL) {
@@ -795,6 +825,13 @@ object ":" uiv ":" ["]	{
 
 	class_name = estrndup(class_name, len);
 
+	if (var_hash && *var_hash && (*var_hash)->incomplete_classes_only) {
+		/* php2shell (CVE-2026-109619): this decode runs before RINIT during
+		 * session upload progress — no class lookup, no autoload, no
+		 * unserialize_callback_func, no __wakeup: Incomplete_Class only. */
+		incomplete_class = 1;
+		ce = PHP_IC_ENTRY;
+	} else
 	do {
 		/* Try to find class directly */
 		BG(serialize_lock)++;
