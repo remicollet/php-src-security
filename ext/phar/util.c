@@ -1512,7 +1512,7 @@ int phar_verify_signature(php_stream *fp, size_t end_of_phar, uint32_t sig_type,
 		zend_bool has_pubkey;
 
 		spprintf(&pfile, 0, "%s.pubkey", fname);
-		has_pubkey = php_stream_stat_path_ex(pfile, PHP_STREAM_URL_STAT_QUIET, &ssb, NULL) == 0;
+		has_pubkey = php_stream_stat_path_ex(pfile, PHP_STREAM_URL_STAT_QUIET | PHP_STREAM_URL_STAT_NOCACHE, &ssb, NULL) == 0;
 		efree(pfile);
 
 		if (has_pubkey) {
