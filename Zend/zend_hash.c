@@ -195,7 +195,7 @@ ZEND_API HashTable* ZEND_FASTCALL _zend_new_array_0(void)
 ZEND_API HashTable* ZEND_FASTCALL zend_new_array_singleton(void)
 {
 	HashTable *ht = _zend_new_array_0();
-	ht->nTableSize = 1;
+	ht->nTableSize = 2;
 	return ht;
 }
 
