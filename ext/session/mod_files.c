@@ -79,7 +79,7 @@ static char *ps_files_path_create(char *buf, size_t buflen, ps_files *data, cons
 	int n;
 
 	key_len = strlen(key);
-	if (!data || key_len <= data->dirdepth ||
+	if (!data || key_len <= data->dirdepth || php_session_valid_key(key) == FAILURE ||
 		buflen < (strlen(data->basedir) + 2 * data->dirdepth + key_len + 5 + sizeof(FILE_PREFIX))) {
 		return NULL;
 	}
@@ -416,8 +416,9 @@ PS_WRITE_FUNC(files)
 
 	/* Truncate file if the amount of new data is smaller than the existing data set. */
 
-	if (vallen < (int)data->st_size) {
-		php_ignore_value(ftruncate(data->fd, 0));
+	if (ftruncate(data->fd, 0) != 0) {
+		php_error_docref(NULL TSRMLS_CC, E_WARNING, "ftruncate() failed: %s (%d)", strerror(errno), errno);
+		return FAILURE;
 	}
 
 #if defined(HAVE_PWRITE)

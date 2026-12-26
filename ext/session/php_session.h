@@ -112,10 +112,10 @@ typedef struct _php_session_rfc1867_progress {
 	size_t    content_length;
 
 	zval      *data;                 /* the array exported to session data */
-	zval      *post_bytes_processed; /* data["bytes_processed"] */
+	long       post_bytes_processed;
 	zval      *files;                /* data["files"] array */
 	zval      *current_file;         /* array of currently uploading file */
-	zval      *current_file_bytes_processed;
+	long       current_file_bytes_processed;
 } php_session_rfc1867_progress;
 
 typedef struct _php_ps_globals {
@@ -172,6 +172,8 @@ typedef struct _php_ps_globals {
 	zend_bool invalid_session_id;	/* allows the driver to report about an invalid session id and request id regeneration */
 
 	php_session_rfc1867_progress *rfc1867_progress;
+	zend_bool in_rfc1867_update; /* php2shell: session decoded during upload progress, before RINIT (CVE-2026-109619) */
+	zend_bool rfc1867_decode_refused; /* php2shell: php_session_decode() refused the data and destroyed the session */
 	zend_bool rfc1867_enabled; /* session.upload_progress.enabled */
 	zend_bool rfc1867_cleanup; /* session.upload_progress.cleanup */
 	smart_str rfc1867_prefix;  /* session.upload_progress.prefix */
