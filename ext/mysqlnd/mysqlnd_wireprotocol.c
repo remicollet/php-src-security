@@ -435,6 +435,10 @@ php_mysqlnd_greet_read(void * _packet, MYSQLND_CONN_DATA * conn TSRMLS_DC)
 
 	if ((size_t) (p - buf) < packet->header.size) {
 		/* auth_plugin_data is split into two parts */
+		if ((size_t)(p - begin) + (SCRAMBLE_LENGTH - SCRAMBLE_LENGTH_323 + 1) > packet->header.size) {
+			php_error_docref(NULL TSRMLS_CC, E_WARNING, "Premature end of data (mysqlnd_wireprotocol.c:%u)", __LINE__);
+			goto premature_end;
+		}
 		memcpy(packet->auth_plugin_data + SCRAMBLE_LENGTH_323, p, SCRAMBLE_LENGTH - SCRAMBLE_LENGTH_323);
 		p+= SCRAMBLE_LENGTH - SCRAMBLE_LENGTH_323;
 		p++; /* 0x0 at the end of the scramble and thus last byte in the packet in 5.1 and previous */
@@ -1375,7 +1379,11 @@ php_mysqlnd_rset_field_read(void * _packet, MYSQLND_CONN_DATA * conn TSRMLS_DC)
 	}
 
 	BAIL_IF_NOT_ENOUGH_DATA;
-	/* 1 byte length */
+	/* 1 byte length + 12 bytes of fixed-length fields */
+	if ((size_t)((p - begin) + 1 + 12) > packet->header.size) {
+		php_error_docref(NULL TSRMLS_CC, E_WARNING, "Premature end of data (mysqlnd_wireprotocol.c:%u)", __LINE__);
+		goto premature_end;
+	}
 	if (12 != *p) {
 		DBG_ERR_FMT("Protocol error. Server sent false length. Expected 12 got %d", (int) *p);
 		php_error_docref(NULL TSRMLS_CC, E_WARNING, "Protocol error. Server sent false length. Expected 12");
@@ -1989,6 +1997,12 @@ php_mysqlnd_rowp_read(void * _packet, MYSQLND_CONN_DATA * conn TSRMLS_DC)
 	/* packet->row_buffer->ptr is of size 'data_size + 1' */
 	packet->header.size = data_size;
 	packet->row_buffer->app = data_size;
+
+	if (!data_size) {
+		php_error_docref(NULL TSRMLS_CC, E_WARNING, "Premature end of row packet");
+		ret = FAIL;
+		goto end;
+	}
 
 	if (ERROR_MARKER == (*(p = packet->row_buffer->ptr))) {
 		/*

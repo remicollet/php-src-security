@@ -42,11 +42,35 @@ typedef struct php_struct {
 #else
 	struct stat finfo;
 #endif
-	/* Whether or not we've processed PHP in the output filters yet. */
-	int request_processed;
 	/* final content type */
 	char *content_type;
+	/* Defer Apache errors until request shutdown. */
+	struct ap_filter_t *request_error_filter;
+	struct ap_filter_t *response_filter;
+	int request_error;
+	zend_bool response_started;
+	zend_bool response_finished;
+	request_rec *request;
+	request_rec *deferred_request;
+	const char *deferred_handler;
+	struct ap_filter_t *deferred_filter;
+	int deferred_keepalive;
+	/* Defer the bailout of an include until Apache returns. */
+	zend_bool bailout;
 } php_struct;
+
+static inline zend_bool php_apache_request_interrupted(php_struct *ctx)
+{
+	return ctx->request_error || ctx->deferred_request || ctx->response_finished;
+}
+
+static inline void php_apache_resume_bailout(php_struct *ctx TSRMLS_DC)
+{
+	if (ctx->bailout) {
+		ctx->bailout = 0;
+		zend_bailout();
+	}
+}
 
 void *merge_php_config(apr_pool_t *p, void *base_conf, void *new_conf);
 void *create_php_config(apr_pool_t *p, char *dummy);
@@ -70,6 +94,7 @@ typedef struct {
 	long engine;
 	long xbithack;
 	long last_modified;
+	php_struct *active_request;
 } php_apache2_info_struct;
 
 extern zend_module_entry apache2_module_entry;
