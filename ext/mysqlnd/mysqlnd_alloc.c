@@ -562,8 +562,10 @@ char * _mysqlnd_pestrndup(const char * const ptr, size_t length, zend_bool persi
 		size_t l = length;
 		char * p = (char *) ptr;
 		char * dest = (char *) FAKE_PTR(ret);
-		while (*p && l--) {
+		/* Check the length first: ptr[length] can be past the end of the source */
+		while (l && *p) {
 			*dest++ = *p++;
+			l--;
 		}
 		*dest = '\0';
 	}
